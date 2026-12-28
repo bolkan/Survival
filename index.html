@@ -65,6 +65,13 @@ h3{font-size:19px;margin:18px 0 6px}
 .item .ss{color:var(--mut);font-size:14px}
 .item .chev{margin-left:auto;color:var(--mut);font-size:22px;flex:none}
 .back{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--org2);padding:8px 4px;min-height:44px}
+.brandbtn{padding:2px 0;text-align:left}
+.homebtn,.home-link{display:inline-flex;align-items:center;gap:7px;background:var(--org);color:#160b00;font-weight:800;border-radius:999px;padding:9px 16px;min-height:44px;font-size:16px;line-height:1;flex:none}
+.homebtn svg,.home-link svg{width:19px;height:19px;stroke:#160b00;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.homebtn:active,.home-link:active{filter:brightness(1.12)}
+.homebtn:focus-visible,.home-link:focus-visible,.brandbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.viewnav{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 8px}
+@media(max-width:640px){.countpill{display:none}}
 .searchbox{display:flex;gap:9px;margin:12px 0}
 .searchbox input{flex:1;background:var(--panel);border:2px solid var(--line);border-radius:13px;color:var(--txt);font:inherit;font-size:18px;padding:13px 15px;min-height:54px;min-width:0}
 .searchbox input:focus{outline:none;border-color:var(--org)}
@@ -118,12 +125,13 @@ footer{color:var(--mut);font-size:14.5px;padding:8px 0 26px;border-top:1px solid
 </head>
 <body>
 <div class="statusbar"><div class="wrap">
-  <span class="brand">SURVIVAL <b>WIKI</b> IT</span>
+  <button class="brand brandbtn" onclick="go('home')" aria-label="Survival Wiki Italiana — torna alla Home">SURVIVAL <b>WIKI</b> IT</button>
   <span class="pill"><span class="dot" id="netDot"></span><span id="netTxt">Online</span></span>
   <span class="pill" id="gpsPill">GPS: spento</span>
   <span class="pill" id="batPill" style="display:none"></span>
   <span class="spacer"></span>
-  <span class="pill">118 guide · 15 categorie</span>
+  <span class="pill countpill">118 guide · 15 categorie</span>
+  <button class="homebtn" onclick="go('home')" aria-label="Torna alla schermata principale"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v11h14V10"/></svg>HOME</button>
 </div></div>
 
 <main class="wrap">
@@ -151,7 +159,7 @@ footer{color:var(--mut);font-size:14.5px;padding:8px 0 26px;border-top:1px solid
 
 <!-- CATEGORY -->
 <section class="view" id="v-cat">
-  <button class="back" onclick="go('home')">‹ Tutte le categorie</button>
+  <div class="viewnav"><button class="home-link" onclick="go('home')" aria-label="Torna alla schermata principale"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v11h14V10"/></svg>Home</button><button class="back" onclick="go('home')">‹ Tutte le categorie</button></div>
   <h1 id="catTitle"></h1>
   <p class="lead" id="catLead"></p>
   <div class="list" id="catList"></div>
@@ -159,7 +167,7 @@ footer{color:var(--mut);font-size:14.5px;padding:8px 0 26px;border-top:1px solid
 
 <!-- GUIDE -->
 <section class="view" id="v-guide">
-  <button class="back" id="guideBack" onclick="backFromGuide()">‹ Indietro</button>
+  <div class="viewnav"><button class="home-link" onclick="go('home')" aria-label="Torna alla schermata principale"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v11h14V10"/></svg>Home</button><button class="back" id="guideBack" onclick="backFromGuide()">‹ Indietro</button></div>
   <div><span class="catlabel" id="guideCat"></span></div>
   <h1 id="guideTitle" style="font-size:clamp(30px,6vw,44px)"></h1>
   <p class="guidebody" id="guideIntro"></p>
@@ -175,6 +183,7 @@ footer{color:var(--mut);font-size:14.5px;padding:8px 0 26px;border-top:1px solid
 
 <!-- SEARCH -->
 <section class="view" id="v-search">
+  <div class="viewnav"><button class="home-link" onclick="go('home')" aria-label="Torna alla schermata principale"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v11h14V10"/></svg>Home</button></div>
   <h1>Cerca</h1>
   <p class="lead">Cerca in tutte le 118 guide e nei capitoli del manuale. Funziona anche senza connessione.</p>
   <div class="searchbox"><input id="q" type="search" placeholder="Es. acqua, frattura, fulmini, cane…" autocomplete="off" oninput="doSearch()"></div>
@@ -185,6 +194,7 @@ footer{color:var(--mut);font-size:14.5px;padding:8px 0 26px;border-top:1px solid
 
 <!-- TRIAGE -->
 <section class="view" id="v-triage">
+  <div class="viewnav"><button class="home-link" onclick="go('home')" aria-label="Torna alla schermata principale"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v11h14V10"/></svg>Home</button></div>
   <h1 style="color:#ff6b5e">Triage</h1>
   <p class="lead" id="triageLead">Tocca cosa non va. Se qualcuno è in pericolo di vita, chiama prima il <a href="tel:112"><strong>112</strong></a>.</p>
   <div id="triageBody"></div>
@@ -192,6 +202,7 @@ footer{color:var(--mut);font-size:14.5px;padding:8px 0 26px;border-top:1px solid
 
 <!-- LIBRARY -->
 <section class="view" id="v-library">
+  <div class="viewnav"><button class="home-link" onclick="go('home')" aria-label="Torna alla schermata principale"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v11h14V10"/></svg>Home</button></div>
   <h1>Biblioteca</h1>
   <p class="lead">Il manuale completo <strong>FM 21-76</strong> dell'esercito USA (233 pagine, dominio pubblico, 1992) e la guida da campo della Survival Wiki. Qui trovi l'indice completo dei capitoli con riassunti pratici in italiano; il testo integrale in inglese è nel progetto originale.</p>
   <div class="rowbtns">
@@ -208,7 +219,7 @@ footer{color:var(--mut);font-size:14.5px;padding:8px 0 26px;border-top:1px solid
 
 <!-- FM CHAPTER -->
 <section class="view" id="v-fm">
-  <button class="back" onclick="go('library')">‹ Biblioteca</button>
+  <div class="viewnav"><button class="home-link" onclick="go('home')" aria-label="Torna alla schermata principale"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v11h14V10"/></svg>Home</button><button class="back" onclick="go('library')">‹ Biblioteca</button></div>
   <div><span class="catlabel" style="--c:var(--org)">FM 21-76</span></div>
   <h1 id="fmTitle" style="font-size:clamp(30px,6vw,44px)"></h1>
   <p class="guidebody" id="fmBody"></p>
@@ -220,6 +231,7 @@ footer{color:var(--mut);font-size:14.5px;padding:8px 0 26px;border-top:1px solid
 
 <!-- MAP / GPS -->
 <section class="view" id="v-map">
+  <div class="viewnav"><button class="home-link" onclick="go('home')" aria-label="Torna alla schermata principale"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v11h14V10"/></svg>Home</button></div>
   <h1>GPS e mappa</h1>
   <p class="lead">Usa il GPS del telefono: posizione, punto di partenza, waypoint con freccia e distanza, velocità, altitudine, alba e tramonto. I waypoint restano in questa sessione.</p>
   <div class="rowbtns">
@@ -264,6 +276,7 @@ footer{color:var(--mut);font-size:14.5px;padding:8px 0 26px;border-top:1px solid
 
 <!-- MESH -->
 <section class="view" id="v-mesh">
+  <div class="viewnav"><button class="home-link" onclick="go('home')" aria-label="Torna alla schermata principale"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v11h14V10"/></svg>Home</button></div>
   <h1>Chat mesh</h1>
   <p class="lead">Nella Survival Wiki originale le schede ESP32 si scrivono tra loro via <strong>ESP-NOW</strong>: niente router, niente ripetitori, niente rete telefonica. I messaggi saltano da scheda a scheda (fino a 4 salti) e si vede chi li ha ricevuti.</p>
   <div class="note info"><strong>Nel browser la mesh non esiste:</strong> nessun telefono può parlare ESP-NOW da una pagina web. Qui prepari i messaggi brevi nello stesso formato delle schede — massimo 50 caratteri, codici rapidi — da copiare e inviare con SMS, radio o qualsiasi mezzo disponibile. Nessun finto interlocutore.</div>
@@ -297,6 +310,7 @@ footer{color:var(--mut);font-size:14.5px;padding:8px 0 26px;border-top:1px solid
 
 <!-- LIGHT -->
 <section class="view" id="v-light">
+  <div class="viewnav"><button class="home-link" onclick="go('home')" aria-label="Torna alla schermata principale"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v11h14V10"/></svg>Home</button></div>
   <h1>Torcia e SOS</h1>
   <p class="lead">Come sulla scheda originale: luce bianca a tutto schermo, luce rossa per conservare la visione notturna e strobo SOS in codice Morse (tre brevi, tre lunghi, tre brevi). Tocca lo schermo acceso per uscire.</p>
   <div class="grid">
@@ -311,6 +325,7 @@ footer{color:var(--mut);font-size:14.5px;padding:8px 0 26px;border-top:1px solid
 
 <!-- TOOLS -->
 <section class="view" id="v-tools">
+  <div class="viewnav"><button class="home-link" onclick="go('home')" aria-label="Torna alla schermata principale"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v11h14V10"/></svg>Home</button></div>
   <h1>Strumenti</h1>
   <p class="lead">Gli strumenti del telefono della versione originale: bussola, sole, fischio SOS, numeri utili, checklist del kit e note.</p>
   <h2>Bussola</h2>
@@ -361,6 +376,7 @@ footer{color:var(--mut);font-size:14.5px;padding:8px 0 26px;border-top:1px solid
 
 <!-- HARDWARE -->
 <section class="view" id="v-hardware">
+  <div class="viewnav"><button class="home-link" onclick="go('home')" aria-label="Torna alla schermata principale"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v11h14V10"/></svg>Home</button></div>
   <h1>La scheda ESP32 originale</h1>
   <p class="lead">Il progetto del reel è un firmware gratuito e open source (licenza MIT) per schede touchscreen economiche: si carica dal browser, i contenuti stanno su microSD e si alimenta con un power bank USB. Versione citata nelle fonti: 1.7.0.</p>
   <div class="rowbtns">
@@ -394,6 +410,7 @@ footer{color:var(--mut);font-size:14.5px;padding:8px 0 26px;border-top:1px solid
 </section>
 
 <footer>
+  <p><button class="home-link" onclick="go('home')" aria-label="Torna alla schermata principale"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v11h14V10"/></svg>Home</button></p>
   <p><strong>Crediti.</strong> Contenuti e struttura derivati dal progetto open source <a href="https://github.com/everyday3d/esp32-cyd-survival-wiki" target="_blank" rel="noopener">everyday3d/esp32-cyd-survival-wiki</a> (licenza MIT), tradotti e adattati all'Italia (112 invece di 911, PMR446, Protezione Civile). Manuale FM 21-76: dominio pubblico USA. Mappe © OpenStreetMap contributors.</p>
   <p>Le guide di primo soccorso non sostituiscono i soccorsi: in emergenza chiama il <a href="tel:112">112</a>.</p>
 </footer>
@@ -405,6 +422,7 @@ footer{color:var(--mut);font-size:14.5px;padding:8px 0 26px;border-top:1px solid
     <button onclick="torch('white')">Bianca</button>
     <button onclick="torch('red')">Rossa</button>
     <button onclick="torch('sos')">SOS</button>
+    <button onclick="torchOff();go('home')">⌂ Home</button>
     <button onclick="torchOff()">Spegni ✕</button>
   </div>
 </div>
