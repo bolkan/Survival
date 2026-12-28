@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Survival Wiki Italiana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#0a0a0c;--panel:#16161b;--panel2:#1f1f26;--line:#2c2c35;--txt:#f6f2ea;--mut:#b8b2a6;--org:#ff7a00;--org2:#ffa53d;--red:#e5322d;--grn:#37c978;--yel:#ffc21c;--radius:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:Barlow,system-ui,sans-serif;font-size:17px;line-height:1.45;padding-bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+a{color:var(--org2)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 14px}
+.statusbar{position:sticky;top:0;z-index:60;background:rgba(10,10,12,.94);backdrop-filter:blur(8px);border-bottom:2px solid var(--org)}
+.statusbar .wrap{display:flex;align-items:center;gap:10px;padding-top:8px;padding-bottom:8px;flex-wrap:wrap}
+.brand{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:24px;letter-spacing:.06em}
+.brand b{color:var(--org)}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:13.5px;font-weight:600;color:var(--mut)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--grn);flex:none}
+.dot.off{background:var(--red)} .dot.warn{background:var(--yel)}
+.spacer{flex:1}
+.view{display:none;padding:18px 0 30px}
+.view.on{display:block}
+h1{font-family:"Barlow Condensed",sans-serif;font-size:clamp(34px,7vw,54px);line-height:.98;margin:6px 0 8px;letter-spacing:.01em;text-transform:uppercase}
+h1 .hl{color:var(--org)}
+h2{font-family:"Barlow Condensed",sans-serif;font-size:30px;margin:26px 0 10px;text-transform:uppercase;letter-spacing:.03em}
+h3{font-size:19px;margin:18px 0 6px}
+.lead{color:var(--mut);font-size:18px;max-width:44em;margin:0 0 16px}
+.hero{display:grid;grid-template-columns:1.5fr 1fr;gap:12px;margin:14px 0}
+@media(max-width:640px){.hero{grid-template-columns:1fr}}
+.bigtile{border-radius:var(--radius);padding:20px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:128px;justify-content:center;width:100%}
+.bigtile .t{font-family:"Barlow Condensed",sans-serif;font-size:38px;font-weight:700;line-height:1;text-transform:uppercase}
+.bigtile .s{font-size:16px;opacity:.92;font-weight:500}
+.triage-tile{background:linear-gradient(135deg,#c81e1a,#e5322d 55%,#ff5a2d);color:#fff;box-shadow:0 10px 30px rgba(229,50,45,.28)}
+.call-tile{background:var(--panel);border:2px solid var(--org);color:var(--txt);text-decoration:none}
+.call-tile .t{color:var(--org)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:11px}
+@media(max-width:420px){.grid{grid-template-columns:1fr 1fr}}
+.tile{background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--c,#888);border-radius:14px;padding:15px 14px;text-align:left;display:flex;flex-direction:column;gap:7px;min-height:118px;width:100%}
+.tile:active{background:var(--panel2)}
+.tile svg{width:30px;height:30px;stroke:var(--c);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tile .n{font-weight:700;font-size:17.5px;line-height:1.15}
+.tile .c{color:var(--mut);font-size:13.5px;font-weight:600}
+.rowbtns{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--org);color:#160b00;font-weight:800;border-radius:12px;padding:12px 18px;font-size:16.5px;text-decoration:none;min-height:48px}
+.btn.ghost{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
+.btn.red{background:var(--red);color:#fff}
+.btn:active{filter:brightness(1.12)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:17px;margin:12px 0}
+.card h3{margin-top:0}
+.note{border-left:5px solid var(--yel);background:#221d0e;border-radius:10px;padding:13px 15px;margin:14px 0}
+.danger{border-left-color:var(--red);background:#260f0e}
+.info{border-left-color:var(--org);background:#241407}
+.list{display:flex;flex-direction:column;gap:9px}
+.item{display:flex;align-items:center;gap:13px;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px 15px;text-align:left;width:100%;min-height:60px}
+.item:active{background:var(--panel2)}
+.item .num{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:20px;color:var(--org);min-width:30px;text-align:center}
+.item .tt{font-weight:700;font-size:17.5px;line-height:1.2}
+.item .ss{color:var(--mut);font-size:14px}
+.item .chev{margin-left:auto;color:var(--mut);font-size:22px;flex:none}
+.back{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--org2);padding:8px 4px;min-height:44px}
+.searchbox{display:flex;gap:9px;margin:12px 0}
+.searchbox input{flex:1;background:var(--panel);border:2px solid var(--line);border-radius:13px;color:var(--txt);font:inherit;font-size:18px;padding:13px 15px;min-height:54px;min-width:0}
+.searchbox input:focus{outline:none;border-color:var(--org)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:9px 15px;font-weight:700;min-height:44px}
+.chip:active{background:var(--org);color:#160b00}
+.steps{counter-reset:st;list-style:none;padding:0;margin:16px 0;display:flex;flex-direction:column;gap:11px}
+.steps li{counter-increment:st;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px 15px 14px 62px;position:relative;font-size:17.5px}
+.steps li::before{content:counter(st);position:absolute;left:13px;top:11px;width:36px;height:36px;border-radius:10px;background:var(--org);color:#160b00;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:21px;display:flex;align-items:center;justify-content:center}
+.catlabel{display:inline-block;font-weight:800;font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:#160b00;background:var(--c,var(--org));border-radius:7px;padding:3px 9px}
+.guidebody{font-size:18.5px}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:70;background:rgba(13,13,16,.97);border-top:1px solid var(--line);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.bottomnav .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
+.navbtn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 2px 7px;color:var(--mut);font-size:12.5px;font-weight:700;min-height:58px}
+.navbtn svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.navbtn.on{color:var(--org)}
+.navbtn.on svg{stroke:var(--org)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px}
+.kpi .v{font-family:"Barlow Condensed",sans-serif;font-size:31px;font-weight:700;line-height:1.05;color:var(--org2)}
+.kpi .l{color:var(--mut);font-size:13.5px;font-weight:600}
+#map{height:380px;border-radius:var(--radius);border:1px solid var(--line);z-index:1;background:#1a1a20}
+@media(max-width:640px){#map{height:320px}}
+.leaflet-container{font-family:Barlow,sans-serif}
+textarea,input[type=text]{width:100%;background:var(--panel);border:2px solid var(--line);border-radius:13px;color:var(--txt);font:inherit;font-size:17px;padding:13px 15px}
+textarea:focus,input[type=text]:focus{outline:none;border-color:var(--org)}
+.arrowwrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+#gotoArrow{width:110px;height:110px;flex:none;transition:transform .4s}
+#gotoArrow polygon{fill:var(--org)}
+.compasswrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+#compassRose{width:150px;height:150px;flex:none}
+.check{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 14px;width:100%;text-align:left;min-height:52px}
+.check .box{width:27px;height:27px;border:2.5px solid var(--mut);border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;font-weight:900;color:#160b00;margin-top:1px}
+.check.done .box{background:var(--grn);border-color:var(--grn)}
+.check.done .tx{color:var(--mut);text-decoration:line-through}
+#torch{position:fixed;inset:0;z-index:200;display:none;align-items:flex-end;justify-content:center;padding:26px;padding-bottom:calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#torch.on{display:flex}
+#torch .tbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#torch button{background:rgba(0,0,0,.55);color:#fff;border:2px solid rgba(255,255,255,.65);border-radius:13px;padding:13px 20px;font-weight:800;min-height:52px}
+#torchLabel{position:absolute;top:calc(22px + env(safe-area-inset-top,0px));left:0;right:0;text-align:center;font-family:"Barlow Condensed",sans-serif;font-size:30px;font-weight:700;letter-spacing:.14em;color:rgba(0,0,0,.55)}
+table{width:100%;border-collapse:collapse;margin:10px 0}
+td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-size:14px;text-transform:uppercase;letter-spacing:.06em}
+.mono{font-variant-numeric:tabular-nums;font-weight:700}
+.small{color:var(--mut);font-size:14.5px}
+footer{color:var(--mut);font-size:14.5px;padding:8px 0 26px;border-top:1px solid var(--line);margin-top:26px}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--org);color:#160b00;font-weight:800;border-radius:12px;padding:12px 20px;z-index:300;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="statusbar"><div class="wrap">
+  <span class="brand">SURVIVAL <b>WIKI</b> IT</span>
+  <span class="pill"><span class="dot" id="netDot"></span><span id="netTxt">Online</span></span>
+  <span class="pill" id="gpsPill">GPS: spento</span>
+  <span class="pill" id="batPill" style="display:none"></span>
+  <span class="spacer"></span>
+  <span class="pill">118 guide · 15 categorie</span>
+</div></div>
+
+<main class="wrap">
+
+<!-- HOME -->
+<section class="view on" id="v-home">
+  <h1>Quando la rete cade,<br>le risposte <span class="hl">restano</span>.</h1>
+  <p class="lead">La Survival Wiki in italiano: 118 guide pratiche, il manuale di sopravvivenza dell'esercito USA, triage, GPS, mappa, torcia SOS e strumenti del telefono. Le guide sono già dentro questa pagina: una volta caricata, funzionano anche senza connessione.</p>
+  <div class="hero">
+    <button class="bigtile triage-tile" onclick="go('triage')"><span class="t">✚ Triage</span><span class="s">Cosa non va? Due o tre tocchi e arrivi alla guida giusta.</span></button>
+    <a class="bigtile call-tile" href="tel:112"><span class="t">Chiama il 112</span><span class="s">Numero unico di emergenza in Italia. In pericolo di vita, chiama prima di leggere.</span></a>
+  </div>
+  <div class="rowbtns">
+    <button class="btn" onclick="go('search')">Cerca nelle guide</button>
+    <button class="btn ghost" onclick="go('library')">Biblioteca e manuale FM 21-76</button>
+    <button class="btn ghost" onclick="go('map')">GPS e mappa</button>
+    <button class="btn ghost" onclick="go('light')">Torcia e SOS</button>
+  </div>
+  <h2>Categorie</h2>
+  <div class="grid" id="catGrid"></div>
+  <h2>Strumenti rapidi</h2>
+  <div class="grid" id="toolGrid"></div>
+  <div class="note info"><strong>Versione web della scheda ESP32.</strong> L'originale è un firmware per schede touchscreen ESP32 con hotspot Wi-Fi, chat mesh tra schede e mappe offline su microSD. Qui trovi tutto ciò che il browser può fare davvero — guide, triage, GPS del telefono, bussola, torcia SOS — e nella sezione <a href="#" onclick="go('hardware');return false">Scheda ESP32</a> cosa serve per la versione hardware completa.</div>
+</section>
+
+<!-- CATEGORY -->
+<section class="view" id="v-cat">
+  <button class="back" onclick="go('home')">‹ Tutte le categorie</button>
+  <h1 id="catTitle"></h1>
+  <p class="lead" id="catLead"></p>
+  <div class="list" id="catList"></div>
+</section>
+
+<!-- GUIDE -->
+<section class="view" id="v-guide">
+  <button class="back" id="guideBack" onclick="backFromGuide()">‹ Indietro</button>
+  <div><span class="catlabel" id="guideCat"></span></div>
+  <h1 id="guideTitle" style="font-size:clamp(30px,6vw,44px)"></h1>
+  <p class="guidebody" id="guideIntro"></p>
+  <div class="note danger" id="guide112" style="display:none"><strong>Emergenza medica?</strong> Chiama subito il <a href="tel:112"><strong>112</strong></a> e segui le istruzioni dell'operatore. Queste guide aiutano nell'attesa, non sostituiscono i soccorsi.</div>
+  <ol class="steps" id="guideSteps"></ol>
+  <div class="note" id="guideWarn"></div>
+  <div class="rowbtns">
+    <button class="btn ghost" id="prevGuide">‹ Guida precedente</button>
+    <button class="btn ghost" id="nextGuide">Guida successiva ›</button>
+    <button class="btn ghost" onclick="copyGuide()">Copia il testo</button>
+  </div>
+</section>
+
+<!-- SEARCH -->
+<section class="view" id="v-search">
+  <h1>Cerca</h1>
+  <p class="lead">Cerca in tutte le 118 guide e nei capitoli del manuale. Funziona anche senza connessione.</p>
+  <div class="searchbox"><input id="q" type="search" placeholder="Es. acqua, frattura, fulmini, cane…" autocomplete="off" oninput="doSearch()"></div>
+  <div class="chips" id="searchChips"></div>
+  <p class="small" id="searchCount"></p>
+  <div class="list" id="searchResults"></div>
+</section>
+
+<!-- TRIAGE -->
+<section class="view" id="v-triage">
+  <h1 style="color:#ff6b5e">Triage</h1>
+  <p class="lead" id="triageLead">Tocca cosa non va. Se qualcuno è in pericolo di vita, chiama prima il <a href="tel:112"><strong>112</strong></a>.</p>
+  <div id="triageBody"></div>
+</section>
+
+<!-- LIBRARY -->
+<section class="view" id="v-library">
+  <h1>Biblioteca</h1>
+  <p class="lead">Il manuale completo <strong>FM 21-76</strong> dell'esercito USA (233 pagine, dominio pubblico, 1992) e la guida da campo della Survival Wiki. Qui trovi l'indice completo dei capitoli con riassunti pratici in italiano; il testo integrale in inglese è nel progetto originale.</p>
+  <div class="rowbtns">
+    <a class="btn" href="https://github.com/everyday3d/esp32-cyd-survival-wiki" target="_blank" rel="noopener">Progetto originale su GitHub</a>
+    <button class="btn ghost" onclick="go('search')">Cerca nelle guide</button>
+  </div>
+  <h2>FM 21-76 — Manuale di sopravvivenza</h2>
+  <div class="list" id="fmList"></div>
+  <h2>Guida da campo Survival Wiki</h2>
+  <div class="card"><h3>Le 118 guide in 15 categorie</h3>
+  <p>La guida da campo originale raccoglie le stesse 118 guide di questa app, scritte in linguaggio semplice con caratteri grandi. Nella versione hardware stanno su microSD insieme al manuale in 62 parti e ai PDF scaricabili dai telefoni collegati all'hotspot.</p>
+  <div class="rowbtns"><button class="btn" onclick="go('home')">Apri le categorie</button></div></div>
+</section>
+
+<!-- FM CHAPTER -->
+<section class="view" id="v-fm">
+  <button class="back" onclick="go('library')">‹ Biblioteca</button>
+  <div><span class="catlabel" style="--c:var(--org)">FM 21-76</span></div>
+  <h1 id="fmTitle" style="font-size:clamp(30px,6vw,44px)"></h1>
+  <p class="guidebody" id="fmBody"></p>
+  <h3>Punti chiave</h3>
+  <ol class="steps" id="fmSteps"></ol>
+  <div class="note info">Riassunto pratico in italiano del capitolo. Il testo integrale del manuale (dominio pubblico USA) è nel <a href="https://github.com/everyday3d/esp32-cyd-survival-wiki" target="_blank" rel="noopener">progetto originale</a>.</div>
+  <div class="rowbtns"><button class="btn ghost" id="prevFm">‹ Capitolo precedente</button><button class="btn ghost" id="nextFm">Capitolo successivo ›</button></div>
+</section>
+
+<!-- MAP / GPS -->
+<section class="view" id="v-map">
+  <h1>GPS e mappa</h1>
+  <p class="lead">Usa il GPS del telefono: posizione, punto di partenza, waypoint con freccia e distanza, velocità, altitudine, alba e tramonto. I waypoint restano in questa sessione.</p>
+  <div class="rowbtns">
+    <button class="btn" id="gpsBtn" onclick="toggleGPS()">Attiva GPS</button>
+    <button class="btn red" onclick="lostMode()">Sono perso</button>
+    <button class="btn ghost" onclick="setStart()">Segna partenza qui</button>
+    <button class="btn ghost" onclick="addWaypointHere()">Aggiungi waypoint qui</button>
+  </div>
+  <div class="note danger" id="lostBox" style="display:none"></div>
+  <div id="map"></div>
+  <p class="small">Tocca la mappa per aggiungere un waypoint in quel punto. Le mappe qui usano tile online (OpenStreetMap): senza rete la mappa può restare vuota, ma coordinate, freccia e distanze funzionano lo stesso. Le tile offline vere stanno sulla microSD della scheda ESP32.</p>
+  <div class="kpis">
+    <div class="kpi"><div class="v mono" id="kPos">—</div><div class="l">Posizione (lat, lon)</div></div>
+    <div class="kpi"><div class="v mono" id="kAcc">—</div><div class="l">Precisione GPS</div></div>
+    <div class="kpi"><div class="v mono" id="kSpeed">—</div><div class="l">Velocità</div></div>
+    <div class="kpi"><div class="v mono" id="kAlt">—</div><div class="l">Altitudine</div></div>
+    <div class="kpi"><div class="v mono" id="kHead">—</div><div class="l">Direzione di marcia</div></div>
+    <div class="kpi"><div class="v mono" id="kTrip">0 m</div><div class="l">Distanza percorsa (traccia)</div></div>
+  </div>
+  <div class="card" id="gotoCard" style="display:none">
+    <h3 id="gotoTitle">Vai a</h3>
+    <div class="arrowwrap">
+      <svg id="gotoArrow" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,4 82,88 50,68 18,88"/></svg>
+      <div><div class="kpi" style="border:0;padding:0"><div class="v mono" id="gotoDist">—</div><div class="l" id="gotoInfo">distanza</div></div>
+      <div class="rowbtns"><button class="btn ghost" onclick="stopGoto()">Ferma la freccia</button></div></div>
+    </div>
+    <p class="small">La freccia è orientata rispetto al nord; se la bussola è attiva negli Strumenti, ruota con il telefono. Cammina e ricontrolla: la direzione GPS è affidabile in movimento.</p>
+  </div>
+  <h2>Waypoint</h2>
+  <div class="list" id="wpList"><p class="small">Nessun waypoint. Attiva il GPS e segna partenza, auto, campo o acqua, oppure tocca la mappa.</p></div>
+  <h2>Sole: alba, tramonto, allarme</h2>
+  <div class="kpis">
+    <div class="kpi"><div class="v mono" id="kSunrise">—</div><div class="l">Alba</div></div>
+    <div class="kpi"><div class="v mono" id="kSunset">—</div><div class="l">Tramonto</div></div>
+    <div class="kpi"><div class="v mono" id="kDaylight">—</div><div class="l">Luce rimasta</div></div>
+  </div>
+  <div class="rowbtns">
+    <button class="btn ghost" id="sunAlarmBtn" onclick="toggleSunAlarm()">Allarme tramonto: spento</button>
+  </div>
+  <p class="small">L'allarme avvisa 45 minuti prima del tramonto per rientrare con la luce, come nella scheda originale (30–120 minuti). Serve il GPS attivo per calcolare alba e tramonto della tua posizione.</p>
+</section>
+
+<!-- MESH -->
+<section class="view" id="v-mesh">
+  <h1>Chat mesh</h1>
+  <p class="lead">Nella Survival Wiki originale le schede ESP32 si scrivono tra loro via <strong>ESP-NOW</strong>: niente router, niente ripetitori, niente rete telefonica. I messaggi saltano da scheda a scheda (fino a 4 salti) e si vede chi li ha ricevuti.</p>
+  <div class="note info"><strong>Nel browser la mesh non esiste:</strong> nessun telefono può parlare ESP-NOW da una pagina web. Qui prepari i messaggi brevi nello stesso formato delle schede — massimo 50 caratteri, codici rapidi — da copiare e inviare con SMS, radio o qualsiasi mezzo disponibile. Nessun finto interlocutore.</div>
+  <h2>Messaggi rapidi</h2>
+  <div class="chips" id="meshChips"></div>
+  <h2>Componi il messaggio</h2>
+  <div class="card">
+    <label for="meshName" class="small"><strong>Il tuo nome sulla rete</strong></label>
+    <input type="text" id="meshName" maxlength="16" placeholder="Es. Salvatore" style="margin:6px 0 12px">
+    <label for="meshText" class="small"><strong>Messaggio (max 50 caratteri, come sulle schede)</strong></label>
+    <textarea id="meshText" rows="2" maxlength="50" placeholder="Es. SOS serve aiuto, sono al rifugio" style="margin-top:6px" oninput="meshCount()"></textarea>
+    <p class="small"><span id="meshChars">0</span>/50 caratteri</p>
+    <div class="rowbtns">
+      <button class="btn ghost" onclick="meshAddPos()">Aggiungi la mia posizione GPS</button>
+      <button class="btn" onclick="copyMesh()">Copia messaggio</button>
+    </div>
+    <p class="small">Anteprima come uscirebbe sulla mesh: <span class="mono" id="meshPreview">—</span></p>
+  </div>
+  <h2>Come funziona tra le schede</h2>
+  <div class="card">
+    <ol class="steps" style="margin:0">
+      <li>Ogni scheda si annuncia ogni circa 30 secondi: la schermata Mesh mostra quante schede sono a portata prima ancora di scrivere.</li>
+      <li>Messaggi rapidi con un tocco — OK, serve aiuto, parto, sono al campo, acqua trovata, vieni da me — oppure testo libero fino a 50 caratteri.</li>
+      <li>Ogni scheda che sente un messaggio lo inoltra, fino a 4 salti: così raggiunge anche chi è fuori portata diretta. I duplicati vengono scartati.</li>
+      <li>Sotto i tuoi messaggi vedi «inviato», poi «ricevuto da…» quando le altre schede confermano.</li>
+      <li>Funziona anche insieme all'hotspot Wi-Fi e senza microSD. I messaggi non sono cifrati: chiunque a portata con lo stesso firmware può leggerli.</li>
+    </ol>
+  </div>
+  <div class="rowbtns"><button class="btn ghost" onclick="openGuide('mesh-messaging')">Guida: usare la rete mesh</button><button class="btn ghost" onclick="go('hardware')">La scheda ESP32</button></div>
+</section>
+
+<!-- LIGHT -->
+<section class="view" id="v-light">
+  <h1>Torcia e SOS</h1>
+  <p class="lead">Come sulla scheda originale: luce bianca a tutto schermo, luce rossa per conservare la visione notturna e strobo SOS in codice Morse (tre brevi, tre lunghi, tre brevi). Tocca lo schermo acceso per uscire.</p>
+  <div class="grid">
+    <button class="tile" style="--c:#ffffff" onclick="torch('white')"><span class="n">Luce bianca</span><span class="c">Massima luminosità dello schermo</span></button>
+    <button class="tile" style="--c:#ff3b30" onclick="torch('red')"><span class="n">Luce rossa</span><span class="c">Non rovina la visione notturna</span></button>
+    <button class="tile" style="--c:var(--yel)" onclick="torch('sos')"><span class="n">Strobo SOS</span><span class="c">··· −−− ··· in Morse, a tutto schermo</span></button>
+    <button class="tile" style="--c:var(--org)" onclick="whistleSOS()"><span class="n">Fischio SOS</span><span class="c">Segnale sonoro dal telefono</span></button>
+  </div>
+  <div class="note">Alza la luminosità del telefono al massimo prima di accendere la luce. Per segnalare a distanza, orienta lo schermo verso chi può vederti e ripeti l'SOS a intervalli, risparmiando batteria.</div>
+  <div class="rowbtns"><button class="btn ghost" onclick="openGuide('sos-signals')">Guida: SOS, fischio, fuoco e fumo</button><button class="btn ghost" onclick="openGuide('night-signals')">Guida: segnalare di notte</button></div>
+</section>
+
+<!-- TOOLS -->
+<section class="view" id="v-tools">
+  <h1>Strumenti</h1>
+  <p class="lead">Gli strumenti del telefono della versione originale: bussola, sole, fischio SOS, numeri utili, checklist del kit e note.</p>
+  <h2>Bussola</h2>
+  <div class="card"><div class="compasswrap">
+    <svg id="compassRose" viewBox="0 0 150 150" aria-hidden="true">
+      <circle cx="75" cy="75" r="70" fill="#101014" stroke="#2c2c35" stroke-width="2"/>
+      <g id="roseG">
+        <polygon points="75,12 86,75 64,75" fill="#e5322d"/>
+        <polygon points="75,138 86,75 64,75" fill="#8a8578"/>
+        <text x="75" y="34" text-anchor="middle" fill="#fff" font-size="17" font-weight="800" font-family="Barlow">N</text>
+        <text x="128" y="81" text-anchor="middle" fill="#b8b2a6" font-size="15" font-weight="700" font-family="Barlow">E</text>
+        <text x="75" y="130" text-anchor="middle" fill="#b8b2a6" font-size="15" font-weight="700" font-family="Barlow">S</text>
+        <text x="22" y="81" text-anchor="middle" fill="#b8b2a6" font-size="15" font-weight="700" font-family="Barlow">O</text>
+      </div>
+      <circle cx="75" cy="75" r="6" fill="#ff7a00"/>
+    </svg>
+    <div>
+      <div class="kpi" style="border:0;padding:0"><div class="v mono" id="compassDeg">—</div><div class="l" id="compassTxt">Bussola non attiva</div></div>
+      <div class="rowbtns"><button class="btn" id="compassBtn" onclick="startCompass()">Attiva bussola</button></div>
+      <p class="small">Tieni il telefono in piano e lontano da metallo e magneti. Su iPhone serve il permesso ai sensori di movimento.</p>
+    </div>
+  </div></div>
+  <h2>Numeri utili Italia</h2>
+  <div class="list">
+    <a class="item" href="tel:112" style="text-decoration:none;color:inherit"><span class="num">112</span><span><span class="tt">Numero unico di emergenza</span><br><span class="ss">Polizia, carabinieri, vigili del fuoco, soccorso sanitario e alpino</span></span><span class="chev">›</span></a>
+    <a class="item" href="tel:1530" style="text-decoration:none;color:inherit"><span class="num">1530</span><span><span class="tt">Emergenze in mare</span><br><span class="ss">Guardia Costiera</span></span><span class="chev">›</span></a>
+    <div class="item"><span class="num">IT</span><span><span class="tt">IT-alert</span><br><span class="ss">Allerte nazionali sul telefono per rischi gravi nella tua zona: tieni le notifiche attive</span></span></div>
+  </div>
+  <h2>Checklist kit 72 ore</h2>
+  <p class="small">Tocca per segnare ciò che hai pronto. La spunta resta in questa sessione.</p>
+  <div class="list" id="checkList"></div>
+  <p class="small" id="checkCount"></p>
+  <h2>Note</h2>
+  <div class="card">
+    <textarea id="notes" rows="5" placeholder="Coordinate, frequenze radio, punti di ritrovo, farmaci…"></textarea>
+    <div class="rowbtns">
+      <button class="btn" onclick="downloadNotes()">Scarica le note (.txt)</button>
+      <button class="btn ghost" onclick="copyText(document.getElementById('notes').value,'Note copiate')">Copia le note</button>
+    </div>
+    <p class="small">Le note restano in questa pagina finché non la chiudi: scaricale per conservarle.</p>
+  </div>
+  <div class="rowbtns">
+    <button class="btn ghost" onclick="go('mesh')">Chat mesh</button>
+    <button class="btn ghost" onclick="go('hardware')">Scheda ESP32 e hotspot</button>
+    <button class="btn ghost" onclick="go('library')">Biblioteca</button>
+  </div>
+</section>
+
+<!-- HARDWARE -->
+<section class="view" id="v-hardware">
+  <h1>La scheda ESP32 originale</h1>
+  <p class="lead">Il progetto del reel è un firmware gratuito e open source (licenza MIT) per schede touchscreen economiche: si carica dal browser, i contenuti stanno su microSD e si alimenta con un power bank USB. Versione citata nelle fonti: 1.7.0.</p>
+  <div class="rowbtns">
+    <a class="btn" href="https://everyday3d.github.io/esp32-cyd-survival-wiki/" target="_blank" rel="noopener">Flasher web (1 click)</a>
+    <a class="btn ghost" href="https://github.com/everyday3d/esp32-cyd-survival-wiki" target="_blank" rel="noopener">Codice e contenuti su GitHub</a>
+  </div>
+  <h2>Cosa fa la scheda che il browser non può fare</h2>
+  <div class="list">
+    <div class="item"><span class="num">Wi-Fi</span><span><span class="tt">Hotspot per telefoni</span><br><span class="ss">Crea la rete «SurvivalWiki»: fino a 8 telefoni cercano le guide nel browser e scaricano i PDF, senza internet</span></span></div>
+    <div class="item"><span class="num">Mesh</span><span><span class="tt">Chat tra schede ESP-NOW</span><br><span class="ss">Messaggi che saltano da scheda a scheda senza router né ripetitori, con conferma di ricezione</span></span></div>
+    <div class="item"><span class="num">Mappe</span><span><span class="tt">Tile offline su microSD</span><br><span class="ss">Mappe salvate dall'utente, pan/zoom, waypoint e distanza, senza rete</span></span></div>
+    <div class="item"><span class="num">GPS</span><span><span class="tt">Modulo GPS opzionale (circa 10 $)</span><br><span class="ss">Schermata «Sono perso», freccia per tornare, alba/tramonto, allarme tramonto, velocità e altitudine</span></span></div>
+  </div>
+  <h2>Hardware supportato</h2>
+  <div class="card"><table>
+    <tr><th>Scheda</th><th>Schermo</th><th>Note</th></tr>
+    <tr><td><strong>ESP32-2432S028R</strong> (Cheap Yellow Display)</td><td>2,8″ touchscreen 240×320</td><td>La scheda arancione del reel; micro-USB e USB-C</td></tr>
+    <tr><td><strong>Hosyond E32R35T</strong></td><td>3,5″ touchscreen 320×480</td><td>USB-C centrata</td></tr>
+    <tr><td><strong>microSD FAT32</strong></td><td>—</td><td>Guide, manuale, mappe e portale telefono stanno sulla scheda</td></tr>
+    <tr><td><strong>Alimentazione</strong></td><td>—</td><td>Power bank o caricatore USB 5 V</td></tr>
+  </table>
+  <p class="small">La barra di stato della scheda mostra hotspot, dispositivi collegati, tensione della batteria e stato della microSD. Ci sono anche impostazioni, calibrazione touch, luce bianca/rossa e strobo SOS.</p></div>
+  <h2>Avvio rapido</h2>
+  <ol class="steps">
+    <li>Apri il flasher web in Chrome o Edge e collega la scheda al computer con un cavo USB dati.</li>
+    <li>Scegli la tua scheda (2,8″ CYD o 3,5″ Hosyond) e premi Installa: il firmware si carica in circa 40 secondi.</li>
+    <li>Formatta una microSD in FAT32 e copia nella radice i contenuti della cartella <span class="mono">sdcard/</span> del progetto.</li>
+    <li>Inserisci la microSD, alimenta da power bank e tocca: triage, categorie, biblioteca, mesh, mappa e luce sono sulla schermata principale.</li>
+  </ol>
+  <div class="note info">Questa web app italiana riproduce contenuti e funzioni nel browser. Per hotspot, mesh e mappe offline vere serve la scheda: il firmware originale è in inglese (esiste anche un'edizione thailandese); le guide in italiano sono quelle che stai leggendo qui.</div>
+</section>
+
+<footer>
+  <p><strong>Crediti.</strong> Contenuti e struttura derivati dal progetto open source <a href="https://github.com/everyday3d/esp32-cyd-survival-wiki" target="_blank" rel="noopener">everyday3d/esp32-cyd-survival-wiki</a> (licenza MIT), tradotti e adattati all'Italia (112 invece di 911, PMR446, Protezione Civile). Manuale FM 21-76: dominio pubblico USA. Mappe © OpenStreetMap contributors.</p>
+  <p>Le guide di primo soccorso non sostituiscono i soccorsi: in emergenza chiama il <a href="tel:112">112</a>.</p>
+</footer>
+</main>
+
+<div id="torch" role="dialog" aria-label="Torcia a tutto schermo">
+  <div id="torchLabel"></div>
+  <div class="tbtns">
+    <button onclick="torch('white')">Bianca</button>
+    <button onclick="torch('red')">Rossa</button>
+    <button onclick="torch('sos')">SOS</button>
+    <button onclick="torchOff()">Spegni ✕</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<nav class="bottomnav"><div class="in">
+  <button class="navbtn on" data-nav="home" onclick="go('home')"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8"/><path d="M5 10v11h14V10"/></svg>Home</button>
+  <button class="navbtn" data-nav="triage" onclick="go('triage')"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>Triage</button>
+  <button class="navbtn" data-nav="search" onclick="go('search')"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>Cerca</button>
+  <button class="navbtn" data-nav="map" onclick="go('map')"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>GPS</button>
+  <button class="navbtn" data-nav="light" onclick="go('light')"><svg viewBox="0 0 24 24"><path d="M9 3h6l1 5H8z"/><path d="M8 8h8v3l-2 2v8H10v-8L8 11z"/></svg>Luce</button>
+  <button class="navbtn" data-nav="tools" onclick="go('tools')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>Strumenti</button>
+</div></nav>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+"use strict";
+var CATS=[{"id": "basics", "name": "Primi passi", "color": "#ff7a00", "lead": "Priorità, kit, nodi, meteo e calma: da dove cominciare quando succede qualcosa.", "icon": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3v18\"/><path d=\"M12 5l7 3-7 3z\"/><path d=\"M5 21h14\"/></svg>"}, {"id": "water", "name": "Acqua", "color": "#4da3ff", "lead": "Trovare, rendere potabile e conservare l'acqua: la risorsa che finisce per prima.", "icon": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3c3.5 4.5 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.5 6-11z\"/></svg>"}, {"id": "fire", "name": "Fuoco", "color": "#ff5a2d", "lead": "Accendere, alimentare e spegnere un fuoco in sicurezza, anche con tempo umido.", "icon": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3c1 4-4 6-4 10a4.5 4.5 0 0 0 9 0c0-2-1-3.5-2-5-.3 1.2-1 2-2 2.5C13.5 8 13 5 12 3z\"/></svg>"}, {"id": "shelter", "name": "Riparo", "color": "#37c978", "lead": "Teli, capanne, neve e caldo: proteggersi da vento, pioggia e terreno.", "icon": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 20 12 5l9 15\"/><path d=\"M12 12l4.5 8h-9z\"/></svg>"}, {"id": "firstaid", "name": "Primo soccorso", "color": "#e5322d", "lead": "RCP, emorragie, ustioni, ictus e altro. In emergenza chiama prima il 112.", "icon": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/><circle cx=\"12\" cy=\"12\" r=\"9.5\"/></svg>"}, {"id": "food", "name": "Cibo", "color": "#ffc21c", "lead": "Priorità alimentari, raccolta sicura, pesca e scorte per casa e campo.", "icon": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 4v7M8.5 4v7M5 7.5h3.5M6.7 11v9\"/><path d=\"M17 4c-1.8 2-1.8 6 0 8v8M17 4v16\"/></svg>"}, {"id": "navigation", "name": "Orientamento", "color": "#c792ff", "lead": "Sole, stelle, carta e bussola: sapere dove sei e dove stai andando.", "icon": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m15.5 8.5-2 5-5 2 2-5z\"/></svg>"}, {"id": "signals", "name": "Segnali e soccorso", "color": "#ffd60a", "lead": "Farti vedere e sentire: SOS, specchio, segnali a terra, radio e telefono.", "icon": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 11v3l3 .5V10.5z\"/><path d=\"M7 10.5 19 5v13l-12-3.5\"/><path d=\"M9.5 15v4\"/></svg>"}, {"id": "weather", "name": "Meteo e tempeste", "color": "#7dd3fc", "lead": "Alluvioni, terremoti, incendi, neve e caldo estremo in Italia.", "icon": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 18a4.5 4.5 0 0 1-.4-9A6 6 0 0 1 18 10a4 4 0 0 1-1 8z\"/><path d=\"M12 15l-2 4h3l-2 4\"/></svg>"}, {"id": "vehicles", "name": "Veicoli e strade", "color": "#f472b6", "lead": "Guasti, ruote, batteria, incendio e auto in acqua o nella neve.", "icon": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 16l1.5-6A2 2 0 0 1 7.4 8.5h9.2a2 2 0 0 1 1.9 1.5L20 16\"/><path d=\"M3 16h18v4h-2.5M3 20h2.5\"/><circle cx=\"7.5\" cy=\"18\" r=\"1.6\"/><circle cx=\"16.5\" cy=\"18\" r=\"1.6\"/></svg>"}, {"id": "home", "name": "Casa e impianti", "color": "#ffa53d", "lead": "Gas, incendio, monossido, tubi, generatori e kit 72 ore.", "icon": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 11 12 3l9 8\"/><path d=\"M5 10v11h14V10\"/><path d=\"M10 21v-6h4v6\"/></svg>"}, {"id": "radio", "name": "Radio e comunicazioni", "color": "#4ade80", "lead": "PMR446, radioamatori, allerte e rete mesh tra schede.", "icon": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 21 15 4\"/><circle cx=\"16.5\" cy=\"4\" r=\"1.4\"/><path d=\"M5 12a7 7 0 0 1 7-7M3.5 15.5A11 11 0 0 1 15 4.5\"/><rect x=\"4\" y=\"15\" width=\"6\" height=\"6\" rx=\"1\"/></svg>"}, {"id": "family", "name": "Bambini e famiglia", "color": "#fda4af", "lead": "Primo soccorso pediatrico, neonati, piano familiare e anziani.", "icon": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3.5 20c.6-3.4 2.8-5 5.5-5s4.9 1.6 5.5 5\"/><circle cx=\"17\" cy=\"10\" r=\"2.4\"/><path d=\"M15.5 15.2c2.4.1 4.2 1.6 4.8 4.8\"/></svg>"}, {"id": "hygiene", "name": "Igiene e servizi", "color": "#67e8f9", "lead": "WC di emergenza, rifiuti e mani pulite con poca acqua.", "icon": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3c3.5 4.5 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.5 6-11z\"/><path d=\"M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5\"/></svg>"}, {"id": "goodboy", "name": "Il cane", "color": "#d6a05a", "lead": "Caldo, veleni, ferite e kit di emergenza per il tuo cane.", "icon": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"7\" cy=\"8\" r=\"2.2\"/><circle cx=\"12\" cy=\"5.8\" r=\"2.2\"/><circle cx=\"17\" cy=\"8\" r=\"2.2\"/><path d=\"M12 11c3.4 0 6 2.6 6 5.2 0 2-1.6 3.3-3.6 3.3-1 0-1.5-.4-2.4-.4s-1.4.4-2.4.4C7.6 19.5 6 18.2 6 16.2 6 13.6 8.6 11 12 11z\"/></svg>"}];
+var GUIDES=[{"id": "rule-of-threes", "cat": "basics", "title": "La regola dei 3", "intro": "Serve a decidere le priorità quando tutto sembra urgente: il corpo cede in tempi molto diversi a seconda di ciò che manca.", "steps": ["Circa 3 minuti senza aria: libera le vie aeree e ferma le emorragie gravi prima di tutto", "Circa 3 ore senza riparo in freddo, vento o pioggia: asciugati, copriti e cerca un riparo", "Circa 3 giorni senza acqua: cerca e rendi potabile l'acqua prima del cibo", "Circa 3 settimane senza cibo: il cibo è l'ultima priorità, non rischiare per mangiare", "Usa la regola per ordinare le azioni, non come conto alla rovescia esatto"], "warn": "I tempi variano molto con età, salute, temperatura e sforzo: con freddo e vento il riparo viene prima di tutto."}, {"id": "stop", "cat": "basics", "title": "STOP: Fermati, Pensa, Osserva, Pianifica", "intro": "Il panico fa sprecare energie e prendere decisioni sbagliate. STOP è il freno da tirare appena capisci di essere nei guai.", "steps": ["Fermati: siediti, respira lentamente e bevi un sorso d'acqua se ce l'hai", "Pensa: cosa è successo, cosa hai con te, chi sa dove sei", "Osserva: meteo, luce rimasta, acqua, riparo, pericoli e segnali di presenza umana", "Pianifica: scegli UNA prima azione semplice e portala a termine prima di decidere la prossima", "Ripeti STOP ogni volta che la situazione cambia o senti salire il panico"], "warn": "Restare fermi e segnalare la propria posizione è spesso più sicuro che camminare senza meta."}, {"id": "survival-kit", "cat": "basics", "title": "Kit di sopravvivenza di base", "intro": "Un piccolo kit sempre con te vale più di attrezzatura perfetta lasciata a casa. Deve coprire acqua, fuoco, riparo, luce, primo soccorso e segnalazione.", "steps": ["Acqua: borraccia piena e pastiglie o filtro per renderla potabile", "Fuoco: accendino, fiammiferi impermeabili e innesco asciutto in busta sigillata", "Riparo: telo d'emergenza, poncho e cordino", "Primo soccorso: garze, cerotti, benda elastica, guanti, farmaci personali", "Luce e segnali: torcia frontale, fischietto, specchietto, power bank e cavo", "Controlla il kit due volte l'anno e sostituisci batterie, farmaci e alimenti scaduti"], "warn": "Adatta il kit al luogo: in montagna servono strati caldi, in auto triangolo e giubbotto riflettente, d'estate più acqua."}, {"id": "weather-hazards", "cat": "basics", "title": "Fulmini e pericoli meteo", "intro": "In Italia i temporali estivi e le allerte meteo possono trasformare un'escursione in emergenza in pochi minuti.", "steps": ["Controlla le allerte della Protezione Civile e il meteo prima di partire e durante la giornata", "Se senti tuoni, cerca subito un edificio o un'auto chiusa: la regola è 'se tuona, rientra'", "Evita creste, alberi isolati, acqua, strutture metalliche e grotte poco profonde", "Se sei allo scoperto, accovacciati a piedi uniti su materiale isolante, lontano da oggetti alti", "Aspetta almeno 30 minuti dall'ultimo tuono prima di riprendere il cammino"], "warn": "Non rifugiarti sotto un albero isolato e non restare in acqua: sono le posizioni più pericolose con i fulmini."}, {"id": "knots", "cat": "basics", "title": "Nodi essenziali", "intro": "Tre nodi ben fatti coprono quasi tutto: legare, tendere un telo e fare un anello che non si scioglie.", "steps": ["Nodo piano: unisce due corde simili, facile da sciogliere dopo il carico", "Gassa d'amante: crea un anello fisso che non si stringe, utile per soccorso e ancoraggi", "Nodo parlato (bocca di lupo): fissa rapidamente una corda a un palo o ramo", "Tenditore (nodo prusik o mezzo collo): regola la tensione di un telo o di una corda per stendere", "Esercitati a casa al buio e con i guanti: in emergenza conta la memoria delle mani"], "warn": "Un nodo sbagliato riduce molto la resistenza della corda: per carichi o persone usa solo nodi che conosci bene."}, {"id": "animal-encounters", "cat": "basics", "title": "Incontri con animali pericolosi", "intro": "In Italia i rischi reali sono cani aggressivi, cinghiali, vipere e animali selvatici sorpresi. Quasi sempre l'animale vuole solo allontanarsi.", "steps": ["Mantieni distanza e non avvicinarti a cuccioli o animali feriti", "Con un cane aggressivo: fermati, non fissarlo, parla calmo e indietreggia lentamente senza correre", "Con un cinghiale: allontanati in diagonale, sali su un punto rialzato se carica, lascia libera la sua via di fuga", "Non mettere mani o piedi dove non vedi: sassi, legna e erba alta possono nascondere vipere", "Se un animale ti morde o ti graffia, lava la ferita e vai al pronto soccorso o chiama il 112"], "warn": "Non cercare di accarezzare, nutrire o spostare animali selvatici: è così che avvengono quasi tutti gli incidenti."}, {"id": "falling-through-ice", "cat": "basics", "title": "Sicurezza sul ghiaccio e caduta in acqua gelata", "intro": "Laghi e stagni ghiacciati in Italia raramente reggono il peso di una persona. Se cadi, hai pochi minuti utili prima che il freddo ti blocchi.", "steps": ["Non camminare su ghiaccio di cui non conosci spessore e tenuta, soprattutto con corrente o neve sopra", "Se cadi: non agitarti, gira verso il punto da cui sei arrivato, dove il ghiaccio ha già retto", "Appoggia avambracci e gomiti sul bordo e scalcia forte con le gambe per scivolare fuori in orizzontale", "Una volta fuori, rotola o striscia lontano dal foro senza alzarti subito", "Togliti i vestiti bagnati, asciugati, copriti e chiama il 112: l'ipotermia arriva in fretta"], "warn": "Chi soccorre non deve avvicinarsi in piedi al foro: sdraiati, distribuisci il peso e allunga una corda, un ramo o una giacca."}, {"id": "staying-calm", "cat": "basics", "title": "Restare calmi e tenere alto il morale", "intro": "La testa è lo strumento principale: chi resta lucido usa meglio energie, acqua e tempo.", "steps": ["Datti compiti piccoli e concreti: riparo, acqua, segnale, uno alla volta", "Mantieni routine: mangia e bevi a orari, dormi quando puoi, tieni pulito il campo", "Parla con gli altri e condividi le decisioni: il gruppo calmo dura più a lungo", "Accendi un fuoco sicuro la sera: calore e luce aiutano anche il morale", "Ricorda che soccorsi e ricerche partono quasi sempre: il tuo compito è farti trovare vivo"], "warn": "Paura e pianto sono normali: concediti qualche minuto, poi torna alla prossima azione concreta."}, {"id": "power-outage", "cat": "basics", "title": "Emergenze in casa e blackout", "intro": "Un blackout lungo tocca luce, riscaldamento, frigorifero, telefono e ascensori. Prepararsi prima rende tutto più semplice.", "steps": ["Tieni torce e batterie a portata di mano, mai candele incustodite", "Non aprire il frigorifero: chiuso mantiene il freddo per circa 4 ore, il congelatore pieno anche 24-48 ore", "Spegni o scollega elettrodomestici sensibili per evitare danni al ritorno della corrente", "Non usare mai generatori, barbecue o fornelli a gas in ambienti chiusi: monossido di carbonio", "Ricarica telefono e power bank appena possibile e usa la radio a batterie per le notizie"], "warn": "Se in casa c'è una persona con apparecchi medicali elettrici, avvisa subito il 112 o il gestore elettrico."}, {"id": "nuclear-get-inside", "cat": "basics", "title": "Emergenza nucleare: entra, resta dentro, informati", "intro": "In caso di incidente radiologico le indicazioni ufficiali sono semplici: allontanarsi dalla nube restando al chiuso riduce moltissimo l'esposizione.", "steps": ["Entra subito nell'edificio più vicino e solido, preferibilmente in muratura", "Chiudi porte, finestre e prese d'aria, spegni ventilazione e condizionatori che prendono aria da fuori", "Porta dentro animali domestici e, se puoi, sigilla fessure con nastro e panni umidi", "Segui solo fonti ufficiali: Protezione Civile, Prefettura, radio e TV nazionali", "Non uscire e non evacuare finché non arriva un'indicazione ufficiale"], "warn": "Non assumere iodio o farmaci se non te lo dicono le autorità sanitarie: dose e tempi contano."}, {"id": "nuclear-decon", "cat": "basics", "title": "Ricaduta radioattiva: pulirsi e restare al sicuro", "intro": "Se eri fuori durante una ricaduta, togliere polvere e vestiti contaminati elimina gran parte del rischio.", "steps": ["Appena dentro, togli con cura i vestiti esterni senza scuoterli e chiudili in un sacco sigillato lontano dalle persone", "Fai una doccia tiepida con sapone, senza strofinare forte la pelle, e lava bene i capelli", "Se non c'è doccia, pulisci viso, mani e parti scoperte con salviette umide", "Pulisci anche gli animali domestici con panni umidi prima di farli girare in casa", "Bevi solo acqua e cibo sigillati o di rete idrica finché le autorità non danno indicazioni diverse"], "warn": "Non usare candeggina o prodotti aggressivi sulla pelle: non servono e danneggiano."}, {"id": "nuclear-time", "cat": "basics", "title": "Ricaduta: quanto restare e quando muoversi", "intro": "La radioattività della ricaduta cala rapidamente nelle prime ore: restare al chiuso all'inizio è la protezione più efficace.", "steps": ["Le prime 24 ore al chiuso riducono drasticamente la dose assorbita", "Ogni 7 volte di tempo trascorso, l'intensità cala di circa 10 volte: aspettare conviene", "Muoviti solo su indicazione ufficiale o se restare è più pericoloso (incendio, crollo, emergenza medica)", "Se devi uscire, copri pelle e vie respiratorie, evita polvere e fango, poi ripeti la decontaminazione", "Tieni radio a batterie accesa per bollettini e istruzioni di evacuazione"], "warn": "Le decisioni su evacuazioni e rientri spettano alle autorità con misure reali sul territorio, non a voci o social."}, {"id": "finding-water", "cat": "water", "title": "Trovare l'acqua", "intro": "Senza acqua si cede in pochi giorni, prima con caldo e sforzo. Cerca segni indiretti prima di scavare o camminare a caso.", "steps": ["Segui valli, avvallamenti e linee di vegetazione più verde: l'acqua scorre e si raccoglie in basso", "Ascolta: ruscelli, rane, insetti e uccelli all'alba e al tramonto indicano acqua vicina", "Segui sentieri di animali che convergono: spesso portano a un abbeveratoio", "Rugiada: all'alba passa un panno pulito su erba e foglie e strizzalo in un contenitore", "In casa, durante un'emergenza, l'acqua resta in boiler, cassette WC e tubi: usala prima di cercarla fuori"], "warn": "Acqua ferma, maleodorante o con animali morti va evitata: meglio camminare oltre che ammalarsi."}, {"id": "purifying-water", "cat": "water", "title": "Rendere l'acqua sicura da bere", "intro": "Acqua limpida non significa acqua sicura: batteri e virus non si vedono. Bollire resta il metodo più affidabile.", "steps": ["Filtra prima con un panno per togliere terra e detriti", "Porta a bollore pieno per 1 minuto (di più in alta quota) e lascia raffreddare coperto", "In alternativa usa pastiglie disinfettanti rispettando dose e tempi di attesa sulla confezione", "Un filtro portatile rimuove batteri e protozoi ma di solito non i virus: abbinalo a disinfezione se l'acqua è dubbia", "Conserva l'acqua trattata in contenitori puliti e chiusi, separati da quelli dell'acqua grezza"], "warn": "Candeggina domestica solo se sai dosarla con precisione e senza alternative: sbagliare dose è pericoloso."}, {"id": "improvised-filter", "cat": "water", "title": "Filtro a gravità improvvisato", "intro": "Un filtro di fortuna schiarisce l'acqua torbida e la rende più facile da bollire o disinfettare, ma da solo non la rende potabile.", "steps": ["Taglia una bottiglia di plastica e capovolgila come imbuto, con tappo forato o garza sul collo", "Strati dal basso: cotone o panno, carbone di legna sbriciolato, sabbia fine, sabbia grossa, ghiaia", "Versa l'acqua lentamente e raccoglila in un contenitore pulito", "Ripeti il passaggio se resta torbida, poi fai bollire o disinfetta sempre", "Sostituisci carbone e sabbia quando il flusso rallenta troppo"], "warn": "Il carbone di legna comune non è carbone attivo: migliora sapore e torbidità, non elimina virus e sostanze chimiche."}, {"id": "solar-still", "cat": "water", "title": "Distillatore solare", "intro": "Un distillatore solare ricava poca acqua da terreno umido o vegetazione: è un'ultima risorsa, non una fonte principale.", "steps": ["Scava una buca larga circa 60-90 cm in terreno umido e soleggiato", "Metti al centro un contenitore pulito e intorno vegetazione verde o terreno bagnato", "Copri con telo trasparente sigillato ai bordi con terra e metti un sasso al centro per creare la punta", "La condensa scorre lungo il telo e gocciola nel contenitore", "Aspetta ore, non minuti: in una giornata si ottiene spesso solo mezzo litro"], "warn": "Non usare piante tossiche o acqua di mare in grandi quantità senza sapere cosa fai: il distillato è sicuro, la resa è il limite."}, {"id": "dehydration", "cat": "water", "title": "Disidratazione e fabbisogno d'acqua", "intro": "Sete, urine scure e scarse, mal di testa e stanchezza sono i primi segnali. Aspettare di avere molta sete è già tardi.", "steps": ["Bevi poco e spesso durante lo sforzo, non grandi quantità tutte insieme", "In caldo o cammino servono spesso 0,5-1 litro l'ora: pianifica le scorte di conseguenza", "Controlla le urine: giallo chiaro va bene, scure e scarse indicano che devi bere", "Evita alcol e limita caffè e bevande molto zuccherate quando l'acqua scarseggia", "Con vomito o diarrea reintegra anche sali: acqua con un pizzico di sale e zucchero o soluzioni reidratanti"], "warn": "Confusione, pelle secca e calda, assenza di urine o svenimento sono emergenza: chiama il 112."}, {"id": "water-storage", "cat": "water", "title": "Conservare l'acqua in casa", "intro": "Per un'emergenza domestica la scorta d'acqua è la prima cosa da preparare: almeno 3 litri a persona al giorno per bere e igiene minima.", "steps": ["Conserva acqua in bottiglie o taniche alimentari pulite, al buio e al fresco", "Ruota la scorta ogni 6-12 mesi e segna la data sui contenitori", "Tieni almeno 3 giorni di scorta per ogni persona e per gli animali", "Se arriva l'avviso di interruzione, riempi subito vasca e contenitori per usi igienici", "Se l'acqua di rete è dichiarata non potabile, usala solo bollita o per scarichi e pulizie secondo le indicazioni"], "warn": "Non conservare acqua in contenitori che hanno contenuto detersivi o carburante, nemmeno lavati."}, {"id": "fire-basics", "cat": "fire", "title": "Basi del fuoco", "intro": "Un fuoco utile nasce da tre elementi: innesco asciutto, legna fine crescente e aria. Preparare tutto prima di accendere è metà del lavoro.", "steps": ["Prepara innesco (corteccia, erba secca, cotone, trucioli), legnetti fini e legna più grossa in tre mucchi separati", "Scegli un punto riparato dal vento, lontano da erba secca, tende e rami bassi, e pulisci il terreno intorno", "Accendi l'innesco dal lato sottovento e soffia piano per far crescere la fiamma", "Aggiungi legna in ordine crescente, lasciando spazio all'aria: soffocare è l'errore più comune", "Tieni acqua o terra a portata di mano e spegni completamente prima di lasciare il posto"], "warn": "In Italia accendere fuochi all'aperto è spesso vietato, soprattutto d'estate: verifica divieti locali e rischio incendi."}, {"id": "fire-lays", "cat": "fire", "title": "Strutture per il fuoco", "intro": "La forma con cui disponi la legna decide se il fuoco scalda, cucina o dura a lungo.", "steps": ["Teepee (a cono): legnetti appoggiati a cono sopra l'innesco, si accende in fretta e fa fiamma alta", "Capanna (a griglia): strati incrociati, stabile e buona per cucinare con pentola sopra", "Stella: tronchi disposti a raggiera e spinti man mano verso il centro, dura a lungo con poca legna", "Trincea o buca: fuoco basso e riparato dal vento, utile con vento forte", "Per calore notturno, un riflettore di sassi o tronchi dietro il fuoco rimanda il calore verso il riparo"], "warn": "Non usare sassi di fiume bagnati intorno al fuoco: possono scoppiare con il calore."}, {"id": "starting-fire", "cat": "fire", "title": "Modi per accendere un fuoco", "intro": "Accendino e fiammiferi sono i più affidabili: i metodi primitivi richiedono pratica e legno molto asciutto.", "steps": ["Accendino: tienilo caldo in tasca d'inverno, il gas freddo funziona male", "Fiammiferi impermeabili o antivento in contenitore sigillato come riserva", "Acciarino (ferrocerio): raschia scintille su innesco finissimo, funziona anche bagnato", "Batteria e paglietta d'acciaio fine: contatto breve per farla incandescente, solo in emergenza", "Archetto o frizione: possibile ma lento e faticoso, va imparato prima, non improvvisato"], "warn": "Porta sempre due metodi di accensione indipendenti: uno solo è un punto di rottura."}, {"id": "fire-safety", "cat": "fire", "title": "Sicurezza con il fuoco", "intro": "La maggior parte degli incendi da campeggio nasce da distrazione, vento e spegnimento incompleto.", "steps": ["Mai fuoco sotto rami bassi, vicino a tende, carburante o erba secca", "Controlla vento e divieti: con vento forte o siccità rinuncia al fuoco", "Non lasciare mai il fuoco incustodito, nemmeno 'per un minuto'", "Spegni con acqua, mescola le ceneri e ripeti finché è freddo al tatto", "In casa, mai braci o barbecue in ambienti chiusi o garage: monossido di carbonio"], "warn": "Se un fuoco sfugge al controllo chiama subito il 112 e allontanati: non cercare di spegnere un incendio che cresce."}, {"id": "cooking-fire", "cat": "fire", "title": "Cucinare sul fuoco", "intro": "Brace stabile e pentola ben appoggiata contano più della fiamma alta, che brucia cibo e legna.", "steps": ["Lascia formare un letto di braci prima di cucinare: calore regolare e meno fumo", "Appoggia la pentola su sassi stabili o griglia, mai in equilibrio precario", "Bollire è il metodo più sicuro per acqua e cibi dubbi", "Cuoci carne e pesce fino in fondo, senza parti crude al centro", "Tieni cibo e rifiuti lontani dal riparo per non attirare animali la notte"], "warn": "Pentole e manici metallici scottano: usa guanti o panni e avvisa chi è vicino prima di spostarle."}, {"id": "wet-weather-fire", "cat": "fire", "title": "Accendere un fuoco con tempo umido", "intro": "Con pioggia e legna bagnata si può, se cerchi il legno asciutto dentro quello bagnato e proteggi l'innesco.", "steps": ["Cerca legna morta ancora in piedi o sotto rami fitti: dentro è spesso asciutta", "Spacca i rami e usa il cuore asciutto, facendo trucioli sottili (feather stick) che prendono fuoco facilmente", "Prepara una piattaforma di legna o corteccia per isolare il fuoco dal terreno bagnato", "Usa innesco garantito: cotone con vaselina, tavolette accendifuoco o corteccia resinosa", "Accendi sotto un riparo improvvisato e alimenta gradualmente, asciugando altra legna vicino al fuoco"], "warn": "Se tutto è fradicio e non hai innesco secco, conserva energie: riparo e vestiti asciutti vengono prima del fuoco."}, {"id": "shelter-basics", "cat": "shelter", "title": "Basi del riparo e scelta del posto", "intro": "Il riparo protegge da vento, pioggia e freddo del terreno: spesso conta più del fuoco e del cibo.", "steps": ["Scegli terreno asciutto e leggermente rialzato, mai in alvei secchi, conche o sotto rami morti", "Evita creste ventose e fondi valle freddi: il mezza costa riparato è spesso il migliore", "Isola dal suolo con foglie, rami o materassino: il terreno ruba calore più dell'aria", "Riparo piccolo e basso si scalda prima e regge meglio il vento", "Tieni acqua, legna e via di fuga a portata di mano prima di buio"], "warn": "Controlla sempre sopra la testa: rami secchi e sassi instabili uccidono più del freddo."}, {"id": "lean-to", "cat": "shelter", "title": "Riparo a tetto inclinato (lean-to)", "intro": "Il classico tetto inclinato contro un tronco o una corda: rapido da fare e buono con pioggia leggera.", "steps": ["Fissa un palo orizzontale tra due alberi o su due forcelle, all'altezza della vita", "Appoggia rami inclinati contro il palo, fitti e con la parte grossa a terra", "Copri con foglie, corteccia o telo partendo dal basso, a tegole, per far scorrere la pioggia", "Chiudi i lati se c'è vento e lascia l'apertura sottovento", "Accendi il fuoco davanti all'apertura con un riflettore dietro, se è consentito e sicuro"], "warn": "Con pioggia forte o vento che gira, il lean-to aperto protegge poco: valuta un riparo chiuso."}, {"id": "debris-hut", "cat": "shelter", "title": "Capanna di detriti (debris hut)", "intro": "Una struttura chiusa coperta di foglie e detriti che trattiene il calore del corpo: tra i ripari primitivi più caldi.", "steps": ["Appoggia un lungo palo robusto inclinato su un supporto, come spina dorsale", "Disponi rami laterali a costole lungo tutta la struttura", "Copri con uno spesso strato di foglie e detriti, almeno 30-60 cm, partendo dal basso", "Riempi anche l'interno con foglie asciutte come isolante e materasso", "Chiudi l'ingresso con uno zaino o un fascio di foglie una volta dentro"], "warn": "Serve molto materiale e tempo: comincia presto, non al tramonto."}, {"id": "tarp-shelters", "cat": "shelter", "title": "Ripari con telo e poncho", "intro": "Un telo 3x3 o un poncho diventano tetto in pochi minuti con cordino e picchetti improvvisati.", "steps": ["Tetto a due falde: corda tesa tra due alberi, telo sopra e angoli picchettati a terra", "Tetto inclinato: un lato alto alla corda, l'altro a terra, apertura sottovento", "Tenda a diamante: un angolo in alto, gli altri a terra, chiusa su tre lati con vento", "Tendi bene il telo: le pieghe raccolgono acqua e sbattono col vento", "Sotto il telo metti sempre isolamento dal suolo, anche solo rami e foglie"], "warn": "Un telo non isola dal freddo del terreno: senza materassino si dorme male anche asciutti."}, {"id": "cold-weather", "cat": "shelter", "title": "Ripari per freddo e neve", "intro": "Nel freddo il nemico è la dispersione: vento, umidità e contatto col suolo. Piccolo, chiuso e isolato è la formula.", "steps": ["Riduci il volume del riparo e chiudi le aperture contro il vento", "Isola il suolo con rami di conifera, foglie o materassino: mai dormire diretto su neve o terra gelata", "Tieni vestiti asciutti per dormire: quelli sudati raffreddano", "Copri testa e collo: gran parte del calore si perde dalle parti scoperte", "Ventila un minimo se c'è fuoco o fornello: il monossido di carbonio non si sente"], "warn": "Sudare dentro i vestiti è pericoloso: alleggerisciti prima di sforzarti, ricopriti appena fermo."}, {"id": "hot-weather", "cat": "shelter", "title": "Riparo nel caldo e nel deserto", "intro": "Nel caldo estremo il riparo serve a creare ombra e aria: il sole diretto può uccidere in poche ore.", "steps": ["Cerca ombra naturale e crea un doppio tetto con telo sollevato: l'aria tra gli strati isola", "Solleva il riparo da terra se possibile: il suolo rovente irradia calore", "Riposa nelle ore centrali e muoviti all'alba, al tramonto o di notte", "Copri pelle e testa, bevi regolarmente e non sprecare acqua per bagnarti se scarseggia", "Segnala la posizione con specchio e oggetti brillanti nelle ore di sole"], "warn": "In Italia il rischio caldo riguarda anche città e pianura: anziani e bambini sono i più esposti."}, {"id": "sleeping-warm", "cat": "shelter", "title": "Dormire al caldo", "intro": "Dormire bene conserva energie e lucidità. Calore = isolamento sotto, sopra e intorno, più vestiti asciutti.", "steps": ["Isola sotto con materassino, foglie o rami: è lo strato più importante", "Indossa vestiti asciutti e larghi, con berretto e calze asciutte riservate alla notte", "Riempi gli spazi vuoti del sacco o del riparo con vestiti per ridurre l'aria da scaldare", "Una borraccia di acqua calda ai piedi aiuta, se hai modo di scaldarla in sicurezza", "Mangia qualcosa prima di dormire: il corpo produce calore digerendo"], "warn": "Non dormire con vestiti bagnati sperando che si asciughino addosso: raffreddano tutta la notte."}, {"id": "snow-cave", "cat": "shelter", "title": "Grotta di neve e quinzee", "intro": "Una grotta nella neve ben fatta resta vicino a 0 °C anche con -20 fuori, ma richiede neve giusta e attenzione ai crolli.", "steps": ["Scegli un pendio o accumulo di neve compatta, lontano da possibili valanghe", "Scava un tunnel in salita e una camera più alta del tunnel: l'aria fredda resta in basso", "Pareti lisce e cupola arrotondata, spessore almeno 30 cm, con foro di ventilazione in alto", "Segna l'ingresso in modo visibile e tieni pala o attrezzo dentro con te", "Il quinzee è il cumulo di neve lasciato compattare e poi scavato dentro: più lento ma senza pendio"], "warn": "Non usare mai fornelli o candele senza ventilazione e controlla il foro d'aria: neve e ghiaccio possono chiuderlo."}, {"id": "first-aid-priorities", "cat": "firstaid", "title": "Priorità del primo soccorso", "intro": "In emergenza l'ordine conta: prima ciò che uccide in minuti, poi il resto. E la prima azione è chiamare aiuto.", "steps": ["Chiama il 112 o fai chiamare, metti in vivavoce e segui le istruzioni dell'operatore", "Controlla sicurezza della scena: traffico, fuoco, elettricità, crolli", "Verifica coscienza e respiro: se non respira normalmente, inizia la RCP", "Ferma le emorragie gravi con compressione diretta", "Poi tratta shock, fratture, ustioni e ferite minori, e continua a monitorare"], "warn": "Non spostare un ferito grave se non è in pericolo immediato: potresti aggravare lesioni alla colonna."}, {"id": "cpr", "cat": "firstaid", "title": "Rianimazione (RCP)", "intro": "Se una persona è incosciente e non respira normalmente, le compressioni toraciche immediate raddoppiano le chance di sopravvivenza.", "steps": ["Chiama il 112 in vivavoce e fai portare un defibrillatore (DAE) se disponibile", "Metti la persona supina su superficie dura, scopri il torace", "Mani al centro del torace, braccia tese: comprimi forte e veloce, 100-120 al minuto, circa 5-6 cm di profondità", "Se sei formato e te la senti, alterna 30 compressioni e 2 ventilazioni, altrimenti continua solo compressioni", "Usa il DAE appena arriva seguendo le sue istruzioni vocali, senza interrompere a lungo le compressioni"], "warn": "Respiri sporadici e rumorosi (gasping) non sono respiro normale: inizia la RCP."}, {"id": "severe-bleeding", "cat": "firstaid", "title": "Emorragia grave", "intro": "Un'emorragia arteriosa può uccidere in pochi minuti: compressione forte e immediata è la cura principale.", "steps": ["Chiama il 112 e comprimi forte sulla ferita con garza, panno o mano, senza mollare", "Se il sangue passa, aggiungi altro materiale sopra senza togliere il primo", "Se la ferita è a un arto e la compressione non basta, applica un laccio emostatico (tourniquet) 5-7 cm sopra la ferita e stringi finché il sangue si ferma", "Segna l'ora di applicazione e non allentarlo mai", "Tieni la persona calda e sdraiata, monitora coscienza e respiro"], "warn": "Non togliere oggetti conficcati: stabilizzali e comprimi intorno."}, {"id": "choking", "cat": "firstaid", "title": "Soffocamento", "intro": "Se la persona tossisce forte, incoraggiala a tossire. Se non respira, non parla o diventa blu, agisci subito.", "steps": ["Chiedi 'stai soffocando?' e chiama aiuto e il 112", "Dai fino a 5 colpi decisi tra le scapole con la persona piegata in avanti", "Se non si libera, fai fino a 5 compressioni addominali (manovra di Heimlich) da dietro, sopra l'ombelico", "Alterna colpi e compressioni finché l'oggetto esce o la persona perde coscienza", "Se perde coscienza, sdraiala e inizia la RCP, controllando la bocca prima delle ventilazioni"], "warn": "Nei lattanti: 5 colpi sulla schiena e 5 compressioni toraciche, mai compressioni addominali."}, {"id": "shock", "cat": "firstaid", "title": "Shock", "intro": "Lo shock è il collasso della circolazione dopo trauma, emorragia, allergia o ustioni: pelle pallida e fredda, polso rapido, confusione.", "steps": ["Chiama il 112 e tratta la causa: ferma emorragie, allontana dal pericolo", "Sdrai la persona e solleva le gambe se non ci sono traumi a gambe, bacino o colonna e respira bene", "Coprila per tenerla calda, allenta vestiti stretti", "Non dare da bere se è confusa, vomita o potrebbe servire un intervento", "Monitora respiro e coscienza finché arrivano i soccorsi"], "warn": "Lo shock peggiora in fretta: anche se sembra migliorare, serve sempre valutazione medica."}, {"id": "hypothermia", "cat": "firstaid", "title": "Ipotermia e congelamento", "intro": "Tremore forte, confusione, movimenti goffi e poi tremore che cessa: l'ipotermia avanza per gradi e inganna.", "steps": ["Porta la persona al riparo, togli vestiti bagnati e asciugala con delicatezza", "Coprila con strati asciutti, coperta e telo d'emergenza, testa compresa", "Dai bevande calde e zuccherate solo se è cosciente e deglutisce bene", "Riscalda gradualmente il tronco, non strofinare e non usare acqua molto calda", "Per dita congelate: acqua tiepida a circa 37-39 °C, senza strofinare, poi garza asciutta tra le dita"], "warn": "Chi è ipotermico e incosciente va maneggiato piano e portato in ospedale: il cuore freddo è fragile."}, {"id": "heat-illness", "cat": "firstaid", "title": "Colpo di calore e esaurimento da calore", "intro": "Esaurimento: sudore, debolezza, nausea. Colpo di calore: pelle calda, confusione, temperatura altissima: è un'emergenza mortale.", "steps": ["Sposta la persona all'ombra e allenta i vestiti", "Se è cosciente e lucida, dai acqua fresca a piccoli sorsi", "Con confusione, vomito o pelle molto calda chiama il 112 e raffredda subito: bagna tutto il corpo e ventila, ghiaccio a ascelle e inguine se disponibile", "Non dare farmaci per abbassare la febbre: non funzionano nel colpo di calore", "Continua a raffreddare finché arrivano i soccorsi"], "warn": "Anziani, bambini e chi lavora all'aperto sono i più a rischio nelle ondate di calore italiane."}, {"id": "burns", "cat": "firstaid", "title": "Ustioni", "intro": "Raffreddare subito e a lungo riduce il danno. Niente ghiaccio diretto, niente pomate o rimedi casalinghi su ustioni serie.", "steps": ["Allontana dalla fonte e chiama il 112 se l'ustione è estesa, profonda o su viso, mani, articolazioni o genitali", "Raffredda con acqua corrente fresca per almeno 10-20 minuti, il prima possibile", "Togli anelli, orologi e vestiti non attaccati alla pelle prima che gonfi", "Copri con garza sterile o pellicola trasparente pulita, senza stringere", "Non rompere le bolle e non applicare burro, olio, dentifricio o ghiaccio"], "warn": "Ustioni elettriche e chimiche sono sempre da pronto soccorso, anche se sembrano piccole."}, {"id": "fractures-sprains", "cat": "firstaid", "title": "Fratture e distorsioni", "intro": "Dolore forte, gonfiore, deformità o impossibilità a muovere: tratta come frattura finché un medico non dice il contrario.", "steps": ["Chiama il 112 per fratture esposte, deformità evidenti o trauma importante", "Immobilizza l'arto nella posizione trovata con stecca improvvisata e imbottitura, includendo le articolazioni vicine", "Non raddrizzare ossa deformate e non far camminare su una gamba sospetta frattura", "Per distorsioni: riposo, ghiaccio con panno interposto, compressione leggera e arto sollevato", "Controlla dita oltre la fasciatura: se diventano blu, fredde o insensibili, allenta subito"], "warn": "Se l'osso buca la pelle, copri con garza pulita senza spingerlo dentro e ferma il sanguinamento intorno."}, {"id": "wound-care", "cat": "firstaid", "title": "Cura delle ferite e infezioni", "intro": "Pulizia accurata e copertura pulita prevengono la maggior parte delle infezioni da ferita.", "steps": ["Lava le mani o usa guanti, poi lava la ferita con acqua pulita abbondante", "Togli terra e detriti visibili con pinzette pulite, senza scavare in profondità", "Ferma il sanguinamento con compressione e copri con garza sterile o panno pulito", "Cambia la medicazione ogni giorno o se si bagna e si sporca", "Vigila su rossore che si allarga, calore, pus, febbre e dolore crescente: serve un medico"], "warn": "Verifica la vaccinazione antitetanica: ferite sporche o profonde con richiami vecchi vanno valutate."}, {"id": "snakebite", "cat": "firstaid", "title": "Morso di vipera", "intro": "In Italia l'unico serpente velenoso è la vipera. Il morso va sempre valutato in ospedale, ma senza manovre dannose.", "steps": ["Chiama il 112 e tieni la persona ferma e calma: muoversi diffonde il veleno", "Immobilizza l'arto morso e tienilo circa all'altezza del cuore", "Togli anelli e bracciali prima che gonfi", "Non incidere, non succhiare, non mettere lacci stretti, ghiaccio o sostanze sulla ferita", "Segna con penna il bordo del gonfiore e l'ora per mostrarne l'avanzamento ai soccorritori"], "warn": "Fotografa il serpente solo se puoi farlo in sicurezza e da lontano: non cercare di catturarlo."}, {"id": "anaphylaxis", "cat": "firstaid", "title": "Reazione allergica grave (anafilassi)", "intro": "Difficoltà a respirare, gonfiore di labbra e lingua, orticaria diffusa e calo di pressione dopo cibo, farmaco o puntura: minuti contano.", "steps": ["Chiama subito il 112", "Se la persona ha l'adrenalina autoiniettabile (EpiPen), aiutala a usarla subito nella coscia, anche attraverso i vestiti", "Sdrai la persona con gambe sollevate, o seduta se respira male, o sul fianco se vomita", "Se dopo 5-15 minuti non migliora e c'è una seconda dose, usala", "Anche se migliora, deve andare in ospedale: i sintomi possono tornare"], "warn": "Antistaminici e cortisone non sostituiscono l'adrenalina nell'anafilassi."}, {"id": "head-injury", "cat": "firstaid", "title": "Traumi cranici e commozione", "intro": "Dopo un colpo in testa, i segnali d'allarme possono comparire ore dopo: osservazione e prudenza sono essenziali.", "steps": ["Chiama il 112 con perdita di coscienza, vomito ripetuto, confusione, convulsioni o pupille diverse", "Tieni la persona ferma e monitora coscienza e respiro", "Applica freddo su un bernoccolo con panno interposto, senza premere su ferite aperte", "Non dare alcol o sedativi e non lasciarla dormire senza controlli nelle prime ore se ci sono sintomi", "Torna in pronto soccorso se compaiono mal di testa crescente, sonnolenza anomala, debolezza o disturbi di vista e parola"], "warn": "Chi assume anticoagulanti deve essere valutato in pronto soccorso anche per colpi apparentemente lievi."}, {"id": "bites-stings", "cat": "firstaid", "title": "Zecche, punture di insetti e ragni", "intro": "La maggior parte delle punture è fastidiosa ma innocua: contano rimozione corretta delle zecche e vigilanza sull'allergia.", "steps": ["Zecca: afferrala con pinzette vicino alla pelle e tira verso l'alto con trazione costante, senza schiacciarla o usare olio e calore", "Disinfetta e segna la data: se compare un arrossamento ad anello o febbre nei giorni dopo, vai dal medico", "Puntura d'ape: rimuovi il pungiglione raschiando con carta rigida, poi freddo locale", "Osserva per 30 minuti: gonfiore di viso e labbra o difficoltà respiratoria indicano anafilassi, chiama il 112", "Non grattare e tieni pulita la zona per evitare infezioni"], "warn": "In zone con zecche usa repellente, pantaloni lunghi e controlla pelle e vestiti al rientro."}, {"id": "seizures", "cat": "firstaid", "title": "Crisi epilettiche", "intro": "Durante una crisi convulsiva il compito è proteggere, cronometrare e non mettere nulla in bocca.", "steps": ["Allontana oggetti pericolosi e metti qualcosa di morbido sotto la testa", "Allenta vestiti stretti al collo e cronometra la durata", "Non bloccare i movimenti e non inserire oggetti o dita in bocca", "Quando le convulsioni cessano, gira la persona sul fianco e controlla il respiro", "Chiama il 112 se è la prima crisi, dura oltre 5 minuti, si ripete o la persona non si riprende"], "warn": "Dopo la crisi confusione e sonnolenza sono normali: resta vicino e rassicura."}, {"id": "diarrhea-vomiting", "cat": "firstaid", "title": "Diarrea, vomito e reidratazione", "intro": "Il pericolo principale è la disidratazione, soprattutto in bambini e anziani: reintegrare liquidi e sali è la cura base.", "steps": ["Bevi soluzioni reidratanti orali a piccoli sorsi frequenti", "In mancanza: 1 litro di acqua potabile con 6 cucchiaini di zucchero e mezzo cucchiaino di sale", "Continua a mangiare leggero appena riesci: riso, patate, banane, pane tostato", "Evita alcol, bevande molto zuccherate e farmaci che bloccano la diarrea senza parere medico", "Vai in pronto soccorso con sangue nelle feci, febbre alta, urine assenti, confusione o segni di disidratazione grave"], "warn": "Lavati le mani con cura: gastroenteriti e norovirus si diffondono facilmente in famiglia."}, {"id": "eye-injuries", "cat": "firstaid", "title": "Lesioni agli occhi", "intro": "Polvere, schegge, sostanze chimiche e colpi: per gli occhi la regola è non strofinare e lavare o proteggere a seconda del caso.", "steps": ["Corpo estraneo superficiale: lava con acqua pulita o soluzione fisiologica facendo scorrere dal naso verso l'esterno", "Sostanza chimica: lava subito e a lungo, almeno 15-20 minuti, tenendo le palpebre aperte, poi pronto soccorso", "Colpo o possibile perforazione: non premere, copri con protezione rigida senza toccare e vai in pronto soccorso", "Non rimuovere oggetti conficcati e non usare colliri di altri", "Lenti a contatto: toglile se puoi farlo facilmente, soprattutto con sostanze chimiche"], "warn": "Dolore forte, calo di vista o sangue nell'occhio sono sempre emergenze oculistiche."}, {"id": "drowning", "cat": "firstaid", "title": "Annegamento e soccorso in acqua", "intro": "Chi annega raramente grida: spesso è silenzioso e verticale. La sicurezza di chi soccorre viene prima.", "steps": ["Chiama il 112 e grida aiuto: fai arrivare un bagnino o altre persone", "Da terra, allunga un bastone, una corda o lancia un salvagente o oggetto galleggiante", "Entra in acqua solo se sei formato e hai un galleggiante: una persona in panico può trascinarti sotto", "Una volta fuori, se non respira normalmente inizia subito la RCP: nell'annegamento le ventilazioni sono importanti se sai farle", "Anche chi sembra riprendersi va in ospedale: l'acqua nei polmoni può dare problemi ore dopo"], "warn": "In Italia annegano soprattutto in fiumi, laghi e canali non sorvegliati: evita di nuotare dove è vietato o da solo."}, {"id": "electric-shock", "cat": "firstaid", "title": "Scossa elettrica", "intro": "Prima di toccare la vittima, stacca la corrente: altrimenti la scossa colpisce anche te.", "steps": ["Stacca l'interruttore generale o scollega l'apparecchio, senza toccare la persona se è ancora a contatto", "Se non puoi staccare, allontana la fonte con materiale asciutto e non conduttore, stando su superficie asciutta", "Chiama il 112 anche se la persona sembra stare bene: aritmie possono comparire dopo", "Se incosciente e non respira normalmente, inizia la RCP", "Copri le ustioni elettriche con garza pulita e cerca anche il punto di uscita della corrente"], "warn": "Fulmini e alta tensione: mantieni distanza e aspetta i soccorsi specializzati."}, {"id": "poisoning", "cat": "firstaid", "title": "Avvelenamento e overdose", "intro": "Farmaci, prodotti domestici, funghi e alcol: identificare la sostanza e chiamare aiuto presto cambia l'esito.", "steps": ["Chiama il 112 e, se disponibile, il Centro Antiveleni, tenendo confezione o sostanza a portata di mano", "Non indurre il vomito e non dare latte, olio o rimedi casalinghi se non te lo dicono gli esperti", "Se la persona è incosciente ma respira, mettila sul fianco e monitora", "Se non respira normalmente, inizia la RCP", "Con overdose da oppioidi e naloxone disponibile, usalo secondo le istruzioni e chiama comunque il 112"], "warn": "Conserva farmaci e prodotti chimici lontano da bambini, nelle confezioni originali con etichetta."}, {"id": "diabetic-emergency", "cat": "firstaid", "title": "Emergenza diabetica", "intro": "Ipoglicemia e iperglicemia possono sembrare simili ma si trattano in modo opposto: con dubbi, lo zucchero rapido è la scelta più sicura se la persona è cosciente.", "steps": ["Segnali di ipoglicemia: tremore, sudore, fame, confusione, comportamento strano", "Se è cosciente e deglutisce, dai zucchero rapido: succo, bibita zuccherata, zollette o gel di glucosio", "Ricontrolla dopo 10-15 minuti e ripeti se non migliora, poi fai mangiare carboidrati lenti", "Se è incosciente o non deglutisce: niente in bocca, posizione laterale e chiama il 112", "Se ha glucagone e sai usarlo, somministralo secondo le istruzioni"], "warn": "Chi ha il diabete dovrebbe portare sempre zucchero rapido e un documento che lo segnala."}, {"id": "stroke-heart-attack", "cat": "firstaid", "title": "Ictus e infarto", "intro": "Tempo è cervello e tempo è cuore: riconoscere i segnali e chiamare subito il 112 salva vita e funzioni.", "steps": ["Ictus, regola FAST: viso asimmetrico, braccio debole, parola strana, tempo di chiamare il 112", "Segna l'ora di inizio dei sintomi: decide le terapie possibili", "Infarto: dolore o peso al petto, che può andare a braccio, schiena, collo o mandibola, con sudore, nausea e fiato corto", "Fai sedere la persona, allenta i vestiti e non farla sforzare o guidare", "Aspirina solo se te lo dice l'operatore del 112 e non ci sono allergie note"], "warn": "Sintomi atipici sono comuni in donne, anziani e diabetici: nel dubbio chiama il 112."}, {"id": "spinal-injury", "cat": "firstaid", "title": "Lesione alla colonna vertebrale", "intro": "Dopo cadute dall'alto, tuffi, incidenti stradali o colpi forti alla schiena, muovere male può causare paralisi.", "steps": ["Chiama il 112 e di' alla persona di non muoversi", "Tieni la testa allineata con il corpo, senza tirare il collo, e rassicura", "Sposta la persona solo se è in pericolo immediato, muovendola in blocco con aiuto", "Se vomita o è incosciente, gira in blocco sul fianco mantenendo allineamento testa-collo-tronco", "Controlla respiro e coscienza fino all'arrivo dei soccorsi"], "warn": "Formicolio, debolezza o insensibilità a braccia e gambe dopo un trauma sono segnali d'allarme immediati."}, {"id": "food-priorities", "cat": "food", "title": "Il cibo in una situazione di sopravvivenza", "intro": "Si sopravvive settimane senza cibo ma pochi giorni senza acqua: il cibo viene dopo acqua, riparo e segnali.", "steps": ["Prima acqua, riparo e modo per farti trovare: poi pensa al cibo", "Razioni: mangia poco e regolarmente per mantenere lucidità ed energie", "Non sprecare energie in caccia o raccolta incerta se i soccorsi sono probabili", "Conserva cibi grassi e proteici per i momenti di sforzo", "Evita di mangiare neve o cibi molto salati senza acqua: aumentano la sete"], "warn": "La fame rende irritabili e confusi: piccole porzioni regolari aiutano anche il morale del gruppo."}, {"id": "foraging-safely", "cat": "food", "title": "Raccogliere piante in sicurezza", "intro": "In Italia ogni anno ci sono avvelenamenti da funghi e piante scambiate per commestibili: l'identificazione certa è tutto.", "steps": ["Mangia solo piante e funghi che conosci con certezza assoluta, non 'quasi sicuro'", "Impara prima le specie tossiche della tua zona: cicuta, oleandro, belladonna, funghi velenosi", "Non fidarti di app o foto da sole per decidere se qualcosa è commestibile", "Raccogli lontano da strade, scarichi e campi trattati con pesticidi", "Prova quantità minime di un alimento nuovo e aspetta ore prima di mangiarne altro"], "warn": "Il test di commestibilità universale non è affidabile per funghi e molte piante: non usarlo come garanzia."}, {"id": "insects-fishing", "cat": "food", "title": "Insetti, pesca e piccola selvaggina", "intro": "Proteine di emergenza: pesce e piccoli animali sono più sicuri e redditizi di molte piante sconosciute.", "steps": ["Pesca con lenza, amo e esche naturali vicino a rive, sassi e zone d'ombra", "Trappole e caccia richiedono licenze e regole: in emergenza vera la priorità è sopravvivere, ma in tempi normali rispetta la legge", "Cuoci sempre pesce e carne fino in fondo per uccidere parassiti e batteri", "Insetti: evita quelli colorati, pelosi o dall'odore forte, cuocili sempre e togli zampe e ali", "Scarta pesci o animali trovati morti o dall'odore anomalo"], "warn": "Non mangiare fegato di animali sconosciuti in quantità: può contenere tossine concentrate."}, {"id": "food-storage", "cat": "food", "title": "Conservare cibo e campo in sicurezza", "intro": "Cibo mal conservato ammala, e odori di cibo attirano animali: organizzazione e pulizia proteggono il campo.", "steps": ["Tieni il cibo sigillato, all'ombra e sollevato da terra, lontano da dove dormi", "In zone con orsi o cinghiali appendi il cibo in alto o usa contenitori rigidi chiusi", "Cuoci e consuma in giornata carne e pesce freschi senza refrigerazione", "Seppellisci o porta via rifiuti e avanzi lontano dal campo e dall'acqua", "Lavati le mani prima di cucinare e dopo aver maneggiato carne cruda"], "warn": "Non lasciare cibo in tenda o in auto al sole: attira animali e si deteriora in fretta."}, {"id": "emergency-food", "cat": "food", "title": "Scorte alimentari di emergenza", "intro": "Tre giorni di cibo che non richiede cottura o frigorifero coprono la maggior parte delle emergenze domestiche.", "steps": ["Scegli cibi a lunga conservazione: scatolette, barrette, frutta secca, cracker, latte UHT", "Calcola circa 2000 kcal al giorno a persona e includi bisogni speciali e animali", "Ruota le scorte consumandole e reintegrandole prima della scadenza", "Tieni apriscatole manuale, piatti e posate usa e getta con le scorte", "Conserva al fresco, al buio e in contenitori chiusi contro umidità e animali"], "warn": "Se hai fornello da campeggio, usalo solo all'aperto o in ambienti molto ventilati."}, {"id": "food-after-outage", "cat": "food", "title": "Sicurezza alimentare dopo un blackout", "intro": "Quando torna la corrente, decidere cosa buttare evita intossicazioni: nel dubbio, si butta.", "steps": ["Frigorifero chiuso: mantiene freddo sicuro circa 4 ore", " congelatore pieno 24-48 ore", "Butta carne, pesce, latticini, uova e avanzi rimasti sopra i 4 °C per più di 2 ore", "Non assaggiare per decidere: batteri e tossine non cambiano sempre sapore e odore", "Se il cibo congelato ha ancora cristalli di ghiaccio e è freddo, può essere ricongelato o cotto", "Segna l'ora di inizio del blackout per decidere con dati, non a memoria"], "warn": "In caso di alluvione, butta tutto ciò che è stato a contatto con acqua contaminata, anche scatolette danneggiate."}, {"id": "shadow-stick", "cat": "navigation", "title": "Metodo del bastone e dell'ombra", "intro": "Con sole e un bastone dritto puoi trovare est e ovest con buona precisione in circa un quarto d'ora.", "steps": ["Pianta un bastone verticale in terreno piano e segna la punta dell'ombra", "Aspetta 10-15 minuti e segna la nuova punta dell'ombra", "La linea tra i due segni va da ovest (primo segno) a est (secondo segno)", "Stando con il primo segno a sinistra e il secondo a destra, davanti hai il nord (emisfero nord)", "Ripeti con intervalli più lunghi per maggiore precisione"], "warn": "A mezzogiorno e vicino all'equatore il metodo perde precisione: usalo come riferimento, non come bussola esatta."}, {"id": "watch-method", "cat": "navigation", "title": "Orientarsi con l'orologio", "intro": "Un orologio analogico e il sole danno una direzione approssimativa del sud nell'emisfero nord.", "steps": ["Tieni l'orologio orizzontale e punta la lancetta delle ore verso il sole", "La bisettrice tra lancetta delle ore e le ore 12 indica approssimativamente il sud", "Con l'ora legale, usa le ore 13 come riferimento invece delle 12", "Il nord è nella direzione opposta", "Confronta sempre con altri indizi: ombre, stelle, mappa"], "warn": "Con cielo coperto o sole molto alto il metodo è inaffidabile."}, {"id": "stars", "cat": "navigation", "title": "Orientarsi con le stelle", "intro": "La Stella Polare indica il nord con precisione sufficiente per camminare e tenere una rotta di notte.", "steps": ["Trova l'Orsa Maggiore (il Grande Carro) e segui le due stelle finali del 'pentolino'", "Prolunga la linea di circa cinque volte la loro distanza: arrivi alla Stella Polare", "La Stella Polare sta quasi esattamente a nord e la sua altezza sull'orizzonte indica la latitudine", "Segna la direzione con due bastoni allineati prima di muoverti", "La Luna piena a mezzanotte è circa a sud nell'emisfero nord"], "warn": "Nuvole e inquinamento luminoso possono nascondere le stelle: prepara la rotta prima del buio."}, {"id": "map-compass", "cat": "navigation", "title": "Basi di carta e bussola", "intro": "Carta topografica e bussola non si scaricano: saperle usare è la base dell'orientamento serio.", "steps": ["Orienta la carta: allinea il nord della carta con il nord della bussola tenendola lontana da metallo e telefoni", "Individua sulla carta elementi visibili: cime, fiumi, strade, paesi", "Per seguire una rotta, imposta l'azimut sulla bussola e cammina verso un punto di riferimento lontano nella stessa direzione", "Conta passi o tempo per stimare la distanza percorsa", "Correggi per la declinazione magnetica se la carta la indica: in Italia è piccola ma cresce col tempo"], "warn": "Allenati in luoghi noti prima di fidarti in montagna o con nebbia."}, {"id": "staying-found", "cat": "navigation", "title": "Camminare senza perdersi", "intro": "Perdersi di solito è graduale: piccoli errori non corretti. Fermarsi presto è la mossa dei bravi.", "steps": ["Prima di partire lascia detto percorso e ora prevista di rientro a qualcuno", "Durante il cammino voltati spesso: il ritorno si riconosce da come appare alle spalle", "Segna i bivi e i punti chiave con foto, waypoint GPS o segni temporanei", "Se non riconosci più il percorso, fermati e torna all'ultimo punto certo invece di improvvisare", "Con nebbia o buio, fermati e ripara: camminare alla cieca allontana dai soccorsi"], "warn": "Il telefono aiuta ma batteria e copertura finiscono: mappa offline scaricata e power bank sono essenziali."}, {"id": "natural-direction", "cat": "navigation", "title": "Indizi naturali e luce del giorno", "intro": "Muschio, formicai e rami danno indizi deboli e spesso contraddittori: usali solo come conferma, mai come prova.", "steps": ["Il muschio cresce dove c'è umidità e ombra, non sempre a nord", "Neve e ghiaccio durano più a lungo sui versanti in ombra, in Italia di solito quelli a nord", "Gli alberi isolati possono avere chioma più folta dal lato soleggiato", "Stima la luce rimasta: con mano tesa al tramonto, ogni dito tra sole e orizzonte vale circa 15 minuti", "Prepara riparo e fuoco con almeno un'ora di luce di margine"], "warn": "Un singolo indizio naturale sbaglia spesso: incrocia sempre sole, stelle, carta o bussola."}, {"id": "ground-signals", "cat": "signals", "title": "Segnali terra-aria", "intro": "Segnali grandi, contrastanti e geometrici si vedono dall'alto: tre di tutto significa soccorso in codice internazionale.", "steps": ["Crea segni di almeno 3 metri con sassi, tronchi, vestiti colorati o scavando nella neve", "Simboli noti: V = serve aiuto, X = serve assistenza medica, freccia = direzione presa", "Usa contrasto massimo: chiaro su scuro o scuro su chiaro, in radura o spazio aperto", "Tre fuochi a triangolo o tre fischi ripetuti sono segnali di soccorso riconosciuti", "Mantieni i segnali curati finché non sei certo di essere stato visto"], "warn": "Un segnale piccolo tra gli alberi è invisibile: dimensione e contrasto contano più della forma perfetta."}, {"id": "signal-mirror", "cat": "signals", "title": "Specchio di segnalazione", "intro": "Uno specchietto che riflette il sole si vede a chilometri di distanza ed è tra i segnali diurni più efficaci.", "steps": ["Usa specchio, schermo del telefono spento o qualsiasi superficie riflettente", "Tieni due dita a V davanti agli occhi e centra il riflesso sul bersaglio tra le dita", "Muovi lentamente lo specchio per far lampeggiare il riflesso verso aerei, barche o soccorritori", "Spazza l'orizzonte anche senza vedere nessuno: chi guarda potrebbe vederti", "Conserva lo specchio a portata di mano, non in fondo allo zaino"], "warn": "Non puntare mai riflessi verso occhi di piloti o autisti a distanza ravvicinata."}, {"id": "sos-signals", "cat": "signals", "title": "SOS: fischio, fuoco e fumo", "intro": "SOS è tre brevi, tre lunghi, tre brevi: vale con fischio, luce, suono e segnali visivi in tutto il mondo.", "steps": ["Fischietto: tre fischi, pausa, ripeti", " si sente molto più lontano della voce e non consuma energie", "Di giorno fumo denso e scuro con foglie verdi o gomma sul fuoco si vede da lontano", "Di notte fiamma e luce lampeggiante SOS", "Usa la torcia SOS di questa app a tutto schermo, rivolta verso chi può vederti", "Risparmia voce e batterie: segnala a intervalli regolari e quando senti mezzi o voci"], "warn": "Tre segnali ripetuti, di qualsiasi tipo, sono la richiesta di soccorso internazionale."}, {"id": "emergency-radio", "cat": "signals", "title": "Consigli per radio e telefono", "intro": "Telefono e radio sono la via più rapida ai soccorsi, se gestisci batteria e copertura con intelligenza.", "steps": ["Chiama il 112: funziona anche senza credito e spesso aggancia qualsiasi rete disponibile", "In zone con poca copertura, sali in alto e in spazio aperto, invia SMS con posizione: passa dove la chiamata cade", "Risparmia batteria: modalità aereo tra un tentativo e l'altro, luminosità bassa, chiudi app inutili", "Condividi posizione GPS con coordinate lette lentamente e ripetute due volte", "Una radio PMR446 o radioamatoriale può raggiungere chi è in ascolto anche senza rete telefonica"], "warn": "Non spegnere del tutto il telefono se i soccorsi ti stanno cercando: serve a localizzarti."}, {"id": "night-signals", "cat": "signals", "title": "Segnalare di notte", "intro": "Di notte luce e suono viaggiano lontano: pochi segnali ben fatti valgono più di una torcia sempre accesa.", "steps": ["Usa lampeggi SOS con torcia o luce rossa per non accecarti e risparmiare batteria", "Tre fischi a intervalli regolari, poi silenzio per ascoltare risposte", "Un fuoco in spazio aperto si vede da molto lontano, se è sicuro e consentito", "Metti materiale riflettente o chiaro intorno al riparo per essere visibile a torce e fari", "Conserva batteria per i momenti in cui senti mezzi, voci o elicotteri"], "warn": "La luce rossa conserva la visione notturna: usala nel riparo, luce bianca per segnalare."}, {"id": "helping-searchers", "cat": "signals", "title": "Aiutare i soccorritori a trovarti", "intro": "Chi cerca segue tracce, testimonianze e probabilità: renderti prevedibile e visibile accorcia i tempi.", "steps": ["Resta in un posto sicuro e visibile invece di vagare, soprattutto se sei ferito o fa buio", "Lascia tracce chiare se ti muovi: segni, frecce, oggetti colorati ai bivi", "Rispondi a fischi, voci e mezzi con tre segnali ripetuti", "Tieni addosso colori vivaci e materiale riflettente", "Se hai lasciato percorso e orario a qualcuno, i soccorsi partiranno da lì: non allontanarti senza motivo"], "warn": "Molti dispersi vengono trovati vicino all'ultimo punto noto: allontanarsi alla cieca peggiora le ricerche."}, {"id": "goodboy-heat", "cat": "goodboy", "title": "Colpo di calore nel cane", "intro": "I cani non sudano come noi: ansimano. Auto al sole, asfalto rovente e sforzo a mezzogiorno possono ucciderli in fretta.", "steps": ["Sposta il cane all'ombra e in luogo fresco, interrompi ogni sforzo", "Bagna con acqua fresca (non gelata) pancia, zampe, collo e orecchie e ventila", "Offri acqua fresca a piccoli sorsi, senza forzare", "Chiama subito il veterinario o una clinica h24: il colpo di calore è un'emergenza anche se sembra migliorare", "Mai lasciare un cane in auto, nemmeno pochi minuti e con finestrini aperti"], "warn": "Ansimo eccessivo, bava densa, gengive rosse scure, vomito o collasso sono segnali gravi."}, {"id": "goodboy-toxic", "cat": "goodboy", "title": "Veleni e cibi tossici per il cane", "intro": "Cioccolato, uva, cipolla, xilitolo e molti farmaci umani sono veleni per i cani, anche in piccole quantità.", "steps": ["Allontana la sostanza e annota cosa e quanto ha mangiato e a che ora", "Chiama subito veterinario o Centro Antiveleni veterinario, senza aspettare i sintomi", "Non indurre il vomito se non te lo dice il veterinario, mai con sostanze caustiche o se è incosciente", "Porta confezione o campione della sostanza in clinica", "Tieni farmaci, detersivi, esche per topi e lumachicidi chiusi e lontani"], "warn": "L'antigelo e le esche rodenticide sono tra i veleni più letali e spesso senza sintomi immediati."}, {"id": "goodboy-choking", "cat": "goodboy", "title": "Soffocamento del cane", "intro": "Ossa, giochi rotti e bocconi grandi possono ostruire le vie aeree: agisci in fretta ma senza spingere l'oggetto più giù.", "steps": ["Apri la bocca con cautela e rimuovi solo oggetti visibili e raggiungibili con le dita o pinzette, senza scavare", "Se non respira, colpi decisi tra le scapole con il cane a testa in giù se è piccolo", "Per cani grandi, compressioni addominali da dietro, sotto le costole, verso l'alto e in avanti", "Se perde coscienza, inizia compressioni toraciche e corri dal veterinario", "Anche se si libera, fai controllare gola e polmoni in clinica"], "warn": "Non dare ossa cotte, che si scheggiano, e sorveglia giochi che possono rompersi."}, {"id": "goodboy-wounds", "cat": "goodboy", "title": "Tagli, sanguinamento e zampe", "intro": "Ferite a zampe e tagli da vetro o lamiere sono frequenti: compressione e pulizia sono le prime cure.", "steps": ["Comprimi con garza pulita finché il sanguinamento si ferma, senza togliere e rimettere la garza", "Lava la ferita con acqua pulita o fisiologica e copri con medicazione asciutta", "Controlla i polpastrelli: spine, vetri e forasacchi vanno rimossi o valutati dal veterinario", "Fascia la zampa non troppo stretta e impedisci di leccare con collare elisabettiano o calzino pulito", "Vai dal veterinario per ferite profonde, che non smettono di sanguinare o con corpi estranei"], "warn": "Un cane ferito può mordere per dolore: avvicinati piano e valuta una museruola improvvisata se serve."}, {"id": "goodboy-cpr", "cat": "goodboy", "title": "RCP per cani", "intro": "Se il cane è incosciente e non respira, compressioni e ventilazioni possono mantenerlo in vita fino alla clinica.", "steps": ["Chiama il veterinario o fai chiamare mentre inizi", "Sdrai il cane sul fianco destro, collo disteso e lingua fuori dalla bocca", "Comprimi il torace nel punto più largo (cani grandi) o sopra il cuore (piccoli), 100-120 al minuto", "Alterna 30 compressioni e 2 ventilazioni chiudendo la bocca e soffiando nel naso finché il torace si alza", "Continua durante il trasporto in clinica se possibile, senza fermarti a lungo"], "warn": "La RCP nel cane ha successo soprattutto se iniziata subito e con causa reversibile: chiama comunque aiuto."}, {"id": "goodboy-cold", "cat": "goodboy", "title": "Freddo e neve per il cane", "intro": "Cani piccoli, anziani, a pelo corto o bagnati soffrono il freddo molto prima di quanto pensiamo.", "steps": ["Asciuga il cane, soprattutto pancia e zampe, e mettilo al riparo dal vento", "Usa cappottino o coperta per razze a pelo corto, cuccioli e anziani", "Togli ghiaccio e sale dalle zampe dopo la passeggiata: il sale irrita e se leccato fa male", "Tremore forte, letargia e orecchie gelide indicano ipotermia: riscalda gradualmente e chiama il veterinario", "Mai lasciare il cane fuori in notti gelide senza riparo isolato e acqua non ghiacciata"], "warn": "Antigelo dolce e velenoso si trova spesso in garage e cortili d'inverno: tienilo chiuso."}, {"id": "goodboy-pack", "cat": "goodboy", "title": "Kit di emergenza per il cane", "intro": "Una borsa pronta per il cane evita di dimenticare l'essenziale in evacuazioni, viaggi e blackout.", "steps": ["Acqua e ciotola pieghevole, cibo per almeno 3 giorni e apriscatole se serve", "Guinzaglio, pettorina di riserva, sacchetti e documenti con microchip e vaccinazioni", "Farmaci abituali e scheda con veterinario, allergie e patologie", "Garze, benda, disinfettante per animali, pinzette per zecche e coperta", "Foto recente del cane e numero di telefono sulla medaglietta per ritrovarlo"], "warn": "Aggiorna il kit quando cambiano peso, farmaci o veterinario."}, {"id": "tornado", "cat": "weather", "title": "Sicurezza in caso di tornado", "intro": "I tornado in Italia sono rari ma reali, soprattutto in pianura padana e coste: minuti di preavviso, riparo basso e interno.", "steps": ["Segui allerte meteo e, con temporali violenti e cielo verdastro o rumore continuo, preparati a ripararti", "Vai in cantina o stanza interna senza finestre, al piano più basso, lontano da vetri", "Copriti testa e collo con materasso, coperte o casco e stai lontano da mobili che possono cadere", "In auto o all'aperto, cerca un fosso o avvallamento e sdraiati coprendoti la testa, lontano da alberi e auto", "Non rifugiarti sotto ponti o tettoie leggere: il vento li rende trappole"], "warn": "Dopo il passaggio, attenzione a cavi elettrici caduti, gas e strutture danneggiate."}, {"id": "flood", "cat": "weather", "title": "Alluvioni e piene improvvise", "intro": "In Italia alluvioni e esondazioni sono tra i rischi più gravi: l'acqua in movimento è più forte di quanto sembra.", "steps": ["Segui allerte Protezione Civile e sposta beni e persone ai piani alti in anticipo", "Non attraversare mai strade allagate a piedi o in auto: 30 cm d'acqua in movimento possono trascinare una persona, 60 cm un'auto", "Evita sottopassi, argini, ponti su fiumi in piena e cantine che si allagano", "Stacca corrente e gas se l'acqua entra in casa e puoi farlo in sicurezza", "Dopo la piena, attenzione a fango contaminato, cavi elettrici e strutture indebolite"], "warn": "Se l'auto resta bloccata in acqua che sale, esci subito e raggiungi un punto alto: non aspettare dentro."}, {"id": "hurricane", "cat": "weather", "title": "Tempeste violente e mareggiate", "intro": "Uragani veri non colpiscono l'Italia, ma cicloni mediterranei (medicane), mareggiate e venti estremi sì.", "steps": ["Segui bollettini meteo e ordinanze locali, metti in sicurezza oggetti che il vento può spostare", "Allontanati da coste, moli, lungomari e foci durante mareggiate: le onde arrivano più in là del previsto", "Resta in casa, lontano da finestre, con torce, acqua e power bank carichi", "Non uscire durante una pausa apparente: può essere il centro della tempesta", "Dopo, evita zone con alberi caduti, cavi a terra e tetti danneggiati"], "warn": "Non andare a guardare le onde da vicino: ogni anno le mareggiate uccidono spettatori."}, {"id": "wildfire", "cat": "weather", "title": "Incendi boschivi e fumo", "intro": "D'estate in Italia gli incendi corrono veloci con vento e siccità: allontanarsi presto è l'unica difesa sicura.", "steps": ["Chiama il 112 appena vedi fumo o fiamme, indicando luogo il più preciso possibile", "Allontanati in direzione opposta al vento e verso zone già bruciate o prive di vegetazione, mai in salita davanti alle fiamme", "In auto con fumo fitto: finestrini chiusi, ricircolo aria, fari accesi, procedi piano o fermati in area sicura", "Proteggi le vie respiratorie con panno umido e chiudi in casa porte, finestre e prese d'aria se il fumo arriva", "Segui ordinanze di evacuazione senza tornare a prendere oggetti"], "warn": "Non accendere fuochi e non gettare mozziconi: la prevenzione è la prima difesa."}, {"id": "blizzard", "cat": "weather", "title": "Tormente di neve e gelicidio", "intro": "Neve, vento e ghiaccio bloccano strade e isolano paesi: restare in casa o in auto attrezzata è spesso la scelta giusta.", "steps": ["Segui allerte e rimanda viaggi non essenziali", " tieni in auto coperta, acqua, cibo, torcia e carburante abbondante", "Se resti bloccato in auto, resta nel veicolo, segnala con panno colorato e accendi motore a intervalli controllando che lo scarico sia libero dalla neve", "In casa, tieni scorte, torce e riscaldamento sicuro: mai generatori o bracieri in ambienti chiusi", "Cammina con scarpe adatte e piccoli passi su ghiaccio, attenzione a rami e cornicioni carichi di neve"], "warn": "Il monossido di carbonio da scarico ostruito dalla neve uccide in silenzio: libera sempre il tubo di scarico."}, {"id": "earthquake", "cat": "weather", "title": "Terremoti", "intro": "L'Italia è sismica: durante la scossa proteggersi da cadute, dopo uscire con calma e stare lontano dagli edifici danneggiati.", "steps": ["Durante: abbassati, copriti sotto un tavolo robusto o vicino a muro portante, tieniti forte", " lontano da finestre e mobili alti", "Non correre fuori durante la scossa e non usare ascensori", "Dopo: esci con calma, aiuta chi puoi senza rientrare in edifici danneggiati", "Raggiungi aree aperte lontano da facciate, cornicioni, tralicci e alberi", "Chiudi gas e acqua se senti odore di gas o vedi perdite, e segui indicazioni di Protezione Civile"], "warn": "Preparati prima: fissa mobili alti, tieni torcia e scarpe vicino al letto, kit 72 ore pronto."}, {"id": "extreme-heat", "cat": "weather", "title": "Ondate di calore estremo", "intro": "Le ondate di calore italiane uccidono soprattutto anziani soli e chi lavora all'aperto: prevenzione e controllo reciproco salvano vite.", "steps": ["Bevi regolarmente anche senza sete, evita alcol e pasti pesanti nelle ore calde", "Resta in ambienti freschi nelle ore centrali, chiudi tapparelle di giorno e arieggia di notte", "Bagna pelle e vestiti leggeri, docce tiepide e panni umidi aiutano a raffreddare", "Controlla ogni giorno anziani, vicini soli e persone con malattie croniche", "Con confusione, pelle molto calda o svenimento chiama il 112 e raffredda subito"], "warn": "Non lasciare mai bambini o animali in auto parcheggiata, nemmeno all'ombra per pochi minuti."}, {"id": "stranded-winter", "cat": "vehicles", "title": "Bloccati in auto in inverno", "intro": "Neve e ghiaccio possono bloccare un'auto per ore: restare nel veicolo, caldi e visibili, è quasi sempre la scelta migliore.", "steps": ["Resta in auto se fuori è tempesta: allontanarsi a piedi è come ci si perde e si congela", "Segnala la posizione: quattro frecce a intervalli, panno colorato su antenna o specchietto, chiama il 112 con posizione", "Accendi il motore a intervalli per riscaldare, liberando prima lo scarico dalla neve e aprendo un finestrino di pochi centimetri", "Muovi mani e piedi, condividi coperte e vestiti, bevi e mangia qualcosa di energetico", "Tieni il kit auto invernale: coperta, acqua, barrette, torcia, pala pieghevole, catene e power bank"], "warn": "Scarico ostruito più motore acceso uguale monossido di carbonio: controlla lo scarico a ogni accensione."}, {"id": "car-breakdown", "cat": "vehicles", "title": "Guasto in strada", "intro": "Fermarsi in sicurezza e rendersi visibili evita che un guasto diventi un incidente.", "steps": ["Accosta il più possibile fuori dalla carreggiata, quattro frecce accese", "Indossa il giubbotto riflettente prima di scendere, soprattutto fuori città e di notte", "Posiziona il triangolo ad almeno 50 metri (100 in autostrada o strade veloci), dal lato del traffico con cautela", "Fai scendere i passeggeri dal lato opposto al traffico e allontanatevi dietro il guardrail", "Chiama soccorso stradale o 112 in caso di pericolo, indicando km, direzione e punti di riferimento"], "warn": "In autostrada non attraversare mai le corsie a piedi e non restare in auto in corsia di emergenza se puoi uscire in sicurezza."}, {"id": "flat-tire", "cat": "vehicles", "title": "Cambiare una ruota bucata", "intro": "Con ruotino, cric e chiave a posto, cambiare una ruota è alla portata di quasi tutti, se il posto è sicuro.", "steps": ["Fermati in piano, freno a mano, marcia inserita o P, quattro frecce e triangolo", "Allenta i dadi di mezzo giro con la ruota ancora a terra", "Solleva con il cric nel punto indicato dal libretto, mai sotto parti deboli", "Togli i dadi, sostituisci la ruota, stringi i dadi a croce in modo progressivo", "Abbassa l'auto, stringi definitivamente e controlla pressione e limiti del ruotino (spesso 80 km/h max)"], "warn": "Se il posto è pericoloso o non hai attrezzatura, chiama il soccorso: una ruota non vale un investimento."}, {"id": "jump-start", "cat": "vehicles", "title": "Avviare con cavi e batteria scarica", "intro": "Cavi collegati nell'ordine giusto avviano l'auto senza danni a elettronica e persone.", "steps": ["Auto donatrice e ricevente spente, cavi rosso e nero separati e senza toccarsi", "Rosso su positivo (+) della batteria scarica, poi rosso su positivo della donatrice", "Nero su negativo (-) della donatrice, poi nero su punto metallico del motore dell'auto scarica, lontano dalla batteria", "Avvia la donatrice, aspetta qualche minuto, poi avvia l'auto scarica", "Togli i cavi in ordine inverso e guida almeno 20-30 minuti per ricaricare, poi fai controllare batteria e alternatore"], "warn": "Non collegare mai cavi a batterie danneggiate, che perdono liquido o gonfie, e tieni scintille lontane dalla batteria."}, {"id": "car-fire", "cat": "vehicles", "title": "Incendio di un veicolo", "intro": "Un'auto in fiamme si abbandona: il fuoco cresce in secondi e serbatoio e pneumatici sono pericoli reali.", "steps": ["Fermati subito, spegni il motore, fai scendere tutti e allontanatevi almeno 30-50 metri, sopravento", "Chiama il 112 indicando luogo e se ci sono persone o merci pericolose", "Usa l'estintore solo su principio d'incendio piccolo, con via di fuga alle spalle e senza aprire completamente il cofano", "Non respirare il fumo: plastiche e carburanti producono gas tossici", "Non tornare all'auto per oggetti finché i vigili del fuoco non dicono che è sicuro"], "warn": "Se le fiamme escono dal cofano o dall'abitacolo, non tentare di spegnere: allontanati e basta."}, {"id": "car-in-water", "cat": "vehicles", "title": "Auto in acqua", "intro": "Un'auto che affonda dà circa un minuto utile: uscire subito dai finestrini è la priorità assoluta.", "steps": ["Appena in acqua, slaccia cinture, abbassa o rompi i finestrini e fai uscire prima i bambini", "Esci dal finestrino prima che l'acqua salga oltre metà portiera: dopo la pressione blocca le porte", "Non perdere tempo a chiamare o prendere oggetti finché non sei fuori", "Una volta fuori, allontanati dal veicolo e nuota verso riva o aggrappati a qualcosa che galleggia", "Chiama il 112 appena possibile e segnala se qualcuno è rimasto dentro"], "warn": "Un martelletto rompivetro e tagliacinture in abitacolo, a portata di mano, possono salvare la vita."}, {"id": "car-kit", "cat": "vehicles", "title": "Kit di emergenza per l'auto", "intro": "Un kit auto ben fatto copre guasti, meteo e attesa dei soccorsi in ogni stagione.", "steps": ["Obbligatori e utili: triangolo, giubbotto riflettente, torcia, cavi batteria, kit riparazione gomme o ruotino controllato", "Acqua, barrette energetiche, coperta, guanti e cappello per attese lunghe", "Power bank, cavo di ricarica, martelletto rompivetro con tagliacinture", "Primo soccorso di base, farmaci personali e documenti in copia", "D'inverno: catene o calze da neve, raschietto, pala pieghevole", " d'estate più acqua e parasole"], "warn": "Controlla il kit a ogni cambio di stagione e la pressione del ruotino due volte l'anno."}, {"id": "gas-leak", "cat": "home", "title": "Fuga di gas", "intro": "Odore di gas, sibilo o malessere in casa: niente interruttori, niente fiamme, fuori subito e chiama aiuto da fuori.", "steps": ["Non accendere luci, elettrodomestici o telefoni in casa e non cercare la perdita con fiamme", "Se puoi farlo senza rischi, chiudi il rubinetto generale del gas", "Apri porte e finestre mentre esci, senza perdere tempo", "Allontana tutti, animali compresi, e chiama il 112 e il pronto intervento gas da un luogo sicuro", "Non rientrare finché tecnici o vigili del fuoco non dichiarano la casa sicura"], "warn": "Il gas domestico ha odore aggiunto apposta per essere riconosciuto: se lo senti, agisci."}, {"id": "house-fire", "cat": "home", "title": "Incendio in casa: uscire subito", "intro": "In un incendio domestico hai pochi minuti prima che fumo e calore rendano impossibile uscire: l'allarme e l'uscita vengono prima di tutto.", "steps": ["Avvisa tutti gridando, chiama il 112 da fuori o mentre esci", "Chiudi le porte dietro di te per rallentare fumo e fiamme, senza chiuderle a chiave", "Muoviti basso sotto il fumo, tocca le porte con il dorso della mano: se sono calde, cerca un'altra via", "Non usare ascensori e non tornare dentro per oggetti o animali se il fumo è fitto", "Se non puoi uscire, chiuditi in una stanza, sigilla la porta con panni bagnati, segnalati alla finestra e chiama il 112"], "warn": "Rilevatori di fumo funzionanti e un piano di uscita provato con la famiglia salvano vite."}, {"id": "burst-pipe", "cat": "home", "title": "Tubi rotti e gelati", "intro": "Un tubo rotto allaga in fretta: chiudere l'acqua generale è la prima mossa, poi corrente e danni.", "steps": ["Chiudi il rubinetto generale dell'acqua e apri i rubinetti per svuotare l'impianto", "Stacca la corrente nelle zone allagate se puoi farlo asciutto e in sicurezza", "Raccogli l'acqua, sposta mobili ed elettrodomestici e asciuga per limitare muffa e danni", "Tubi gelati: scalda gradualmente con asciugacapelli o panni caldi, mai fiamme libere", "Chiama idraulico e, se l'acqua arriva da fuori o da altri appartamenti, avvisa amministratore e vicini"], "warn": "Sapere dove sono rubinetto generale e quadro elettrico prima dell'emergenza fa risparmiare minuti preziosi."}, {"id": "carbon-monoxide", "cat": "home", "title": "Monossido di carbonio", "intro": "Gas inodore e incolore prodotto da combustioni difettose: mal di testa, nausea e confusione in più persone in casa sono un campanello d'allarme.", "steps": ["Esci subito all'aria aperta con tutti gli occupanti e chiama il 112", "Non rientrare per aprire finestre o spegnere apparecchi se stai male", "Generatori, barbecue, bracieri e fornelli da campeggio mai in casa, garage o verande chiuse", "Fai controllare caldaie, stufe e canne fumarie ogni anno da tecnici qualificati", "Installa rilevatori di monossido di carbonio vicino a camere e apparecchi a combustione"], "warn": "Il monossido uccide nel sonno: il rilevatore è l'unico modo per accorgersene in tempo."}, {"id": "generator-safety", "cat": "home", "title": "Sicurezza con il generatore", "intro": "Un generatore aiuta nei blackout ma è pericoloso per gas di scarico, carburante ed elettricità se usato male.", "steps": ["Usalo solo all'aperto, lontano da finestre, porte e prese d'aria, con scarico rivolto via da casa", "Non collegarlo mai all'impianto di casa senza interruttore di trasferimento installato da un elettricista", "Lascia raffreddare prima di rifornire e conserva il carburante in taniche omologate lontano da fiamme", "Collega solo gli apparecchi essenziali, senza superare la potenza del generatore", "Tieni bambini e animali lontani e non usarlo bagnato o sotto la pioggia senza protezione adeguata"], "warn": "Mai generatore in garage, cantina o balcone chiuso: il monossido entra in casa anche da piccole fessure."}, {"id": "utility-shutoffs", "cat": "home", "title": "Chiudere acqua, gas e corrente", "intro": "Sapere dove e come chiudere le utenze trasforma un'emergenza domestica in un problema gestibile.", "steps": ["Individua e segna: rubinetto generale acqua, valvola gas, interruttore generale corrente", "Tieni a portata la chiave o l'attrezzo per la valvola gas se serve", "Insegna a tutti in casa dove sono e fai una prova una volta l'anno", "Chiudi il gas solo in caso di fuga, incendio o terremoto forte: riaprirlo richiede controlli", "Dopo un terremoto o alluvione, fai verificare gli impianti prima di riattivarli"], "warn": "Fotografa posizioni e procedure e salvale nel telefono: in emergenza non si cerca a memoria."}, {"id": "downed-power-lines", "cat": "home", "title": "Cavi elettrici caduti", "intro": "Un cavo a terra può essere in tensione anche se non fa scintille: la distanza è l'unica protezione.", "steps": ["Stai ad almeno 10 metri e impedisci ad altri di avvicinarsi", "Chiama il 112 indicando luogo preciso e se il cavo tocca auto, recinzioni o acqua", "Se un cavo tocca la tua auto con te dentro, resta dentro e chiama aiuto: scendi solo se c'è incendio, saltando fuori a piedi uniti senza toccare auto e terra insieme", "Non spostare mai cavi con bastoni, anche di legno, che bagnato conduce", "Aspetta tecnici e vigili del fuoco prima di avvicinarti alla zona"], "warn": "Il terreno intorno a un cavo in tensione può folgorare a distanza: passi piccoli e uniti se devi allontanarti."}, {"id": "72-hour-kit", "cat": "home", "title": "Kit di emergenza 72 ore", "intro": "Tre giorni di autonomia per la famiglia coprono blackout, evacuazioni e interruzioni di servizi più comuni.", "steps": ["Acqua: almeno 3 litri a persona al giorno per 3 giorni, più animali", "Cibo a lunga conservazione che non richiede cottura, apriscatole manuale", "Torce, batterie, power bank, radio a batterie o a manovella", "Primo soccorso, farmaci per almeno una settimana, copie di documenti e contanti in piccoli tagli", "Igiene: salviette, sacchetti, carta igienica, prodotti per bambini e anziani se presenti"], "warn": "Tieni il kit in un posto noto a tutti, in zaini o contenitori trasportabili, e aggiornalo due volte l'anno."}, {"id": "radio-basics", "cat": "radio", "title": "Scegliere una radio di emergenza", "intro": "Quando rete e internet cadono, una radio a batterie porta notizie e allerte: è tra gli oggetti più utili in emergenza.", "steps": ["Scegli radio FM/AM a batterie, ricarica solare o a manovella, con torcia integrata", "Tieni batterie di riserva e prova la ricezione in casa, anche in cantina e scale", "Segna le frequenze locali utili: radio regionali RAI e emittenti locali danno allerte del territorio", "Una radio PMR446 permette di parlare con familiari vicini senza rete telefonica", "Conserva la radio nel kit 72 ore e controllala due volte l'anno"], "warn": "In Italia le allerte ufficiali arrivano anche via IT-alert sul telefono: tienilo carico e con notifiche attive."}, {"id": "frs-gmrs", "cat": "radio", "title": "Walkie-talkie PMR446", "intro": "In Europa l'equivalente libero delle radio FRS/GMRS americane è il PMR446: 16 canali, niente licenza, portata reale da centinaia di metri a pochi chilometri.", "steps": ["Usa apparecchi PMR446 omologati, potenza massima 0,5 W e antenna fissa", "Accordatevi prima su canale e codice CTCSS/DCS per ridurre interferenze, sapendo che i codici non rendono private le conversazioni", "Parla breve, premi il pulsante, aspetta un istante, poi parla tenendo la radio a pochi centimetri dalla bocca", "In città e bosco la portata cala molto: salire in alto e in spazio aperto aiuta più di tutto", "Tieni batterie cariche e un piano di orari di contatto per risparmiare energia"], "warn": "PMR446 non raggiunge i soccorsi: per le emergenze resta il 112, la radio serve a coordinarsi in famiglia o gruppo."}, {"id": "ham-radio", "cat": "radio", "title": "Radioamatori in emergenza", "intro": "I radioamatori con patente e licenza possono comunicare a grande distanza anche senza infrastrutture e supportano la Protezione Civile.", "steps": ["Per trasmettere sulle bande amatoriali servono patente e autorizzazione generale con nominativo: l'ascolto è libero", "In emergenza, frequenze e ponti locali vengono usati da associazioni di volontariato radio", "Una radio portatile VHF/UHF con batterie di riserva copre comunicazioni locali e ponti ripetitori", "Impara procedure e alfabeto fonetico prima: in emergenza non si improvvisa", "Rispetta regole e piani di banda: le frequenze di soccorso vanno lasciate libere"], "warn": "Trasmettere senza autorizzazione è vietato e può disturbare soccorsi veri: ascolta, o prendi la patente."}, {"id": "radio-calls", "cat": "radio", "title": "Fare una chiamata radio di emergenza", "intro": "Una chiamata chiara e ordinata fa arrivare aiuto prima, in radio come al telefono.", "steps": ["Dì chi sei, dove sei con riferimenti precisi o coordinate, cosa è successo e di cosa hai bisogno", "Parla lentamente, frasi brevi, ripeti posizione e numero di persone coinvolte", "Usa l'alfabeto fonetico per nomi e codici: Alfa, Bravo, Charlie, Delta", "Chiudi con 'passo' e ascolta la risposta senza sovrapporvi", "Ripeti la chiamata a intervalli se nessuno risponde, risparmiando batteria tra un tentativo e l'altro"], "warn": "Mayday è per pericolo grave e imminente, Pan-Pan per urgenze: usali solo quando è vero."}, {"id": "noaa-weather-radio", "cat": "radio", "title": "Allerte meteo e radio in Italia", "intro": "L'equivalente italiano della radio meteo NOAA è il sistema di allerte: Protezione Civile, IT-alert e radio locali.", "steps": ["Attiva le notifiche IT-alert sul telefono e non disattivarle: arrivano per rischi gravi nella tua zona", "Segui bollettini e allerte della Protezione Civile nazionale e regionale, soprattutto per piogge, fiumi e incendi", "Tieni una radio FM a batterie per notizie locali quando manca corrente o rete", "Impara i livelli di allerta gialla, arancione e rossa e cosa comportano per scuole, strade e fiumi della tua zona", "Prepara in anticipo cosa fare per i rischi del tuo territorio: alluvione, terremoto, incendio, neve"], "warn": "Le allerte servono solo se cambiano le tue decisioni: rimanda viaggi e spostamenti quando il rischio è alto."}, {"id": "mesh-messaging", "cat": "radio", "title": "Usare la rete mesh tra schede", "intro": "Nella Survival Wiki originale le schede ESP32 si scrivono via ESP-NOW senza router: i messaggi saltano da scheda a scheda fino a 4 salti.", "steps": ["Ogni scheda inoltra i messaggi che sente: più schede ci sono, più lontano arriva il testo", "Messaggi rapidi con un tocco: OK, serve aiuto, parto, sono al campo, acqua trovata, vieni da me", "Si vede chi ha ricevuto il messaggio, come la spunta di lettura", "Le schede si annunciano ogni circa 30 secondi, così sai quante sono a portata", "Imposta un nome alla scheda: i messaggi escono con quel nome"], "warn": "I messaggi mesh non sono cifrati: chiunque a portata con lo stesso firmware può leggerli. In questa web app la sezione Mesh prepara i messaggi da copiare."}, {"id": "radio-range", "cat": "radio", "title": "Aumentare la portata di una radio", "intro": "Altezza, antenna e ostacoli decidono la portata più della potenza: pochi metri in più valgono chilometri.", "steps": ["Sali in alto e in spazio aperto, lontano da edifici, veicoli e strutture metalliche", "Tieni l'antenna verticale e la radio lontana dal corpo durante la trasmissione", "Usa l'antenna migliore consentita per l'apparecchio e controlla cavi e connettori", "Parla con potenza adeguata: il minimo che basta risparmia batteria e disturba meno", "In montagna, creste e versanti aperti raggiungono valli intere", " in città, aspettati poche centinaia di metri"], "warn": "Aumentare potenza oltre i limiti di legge su PMR446 è vietato e spesso inutile tra ostacoli."}, {"id": "children-first-aid", "cat": "family", "title": "I bambini sono diversi", "intro": "Bambini e lattanti si trattano con dosi, manovre e soglie diverse dagli adulti: conoscere le differenze evita errori gravi.", "steps": ["Chiama il 112 e di' subito età e peso approssimativo del bambino", "RCP lattanti e bambini: compressioni e ventilazioni con tecniche e profondità ridotte secondo formazione", "Soffocamento lattante: colpi sulla schiena e compressioni toraciche, mai manovra addominale", "Farmaci solo con dosi pediatriche per peso, mai mezza compressa da adulto a occhio", "Osserva segnali di disidratazione: pannolini asciutti, pianto senza lacrime, fontanella infossata, sonnolenza"], "warn": "Un corso di primo soccorso pediatrico e disostruzione è tra le preparazioni più utili per genitori e nonni."}, {"id": "child-fever", "cat": "family", "title": "Febbre nei bambini", "intro": "La febbre è un sintomo, non una malattia: conta come sta il bambino, non solo il numero sul termometro.", "steps": ["Misura con termometro affidabile e annota ora e valore", "Dai paracetamolo o ibuprofene pediatrico solo a dosi per peso secondo indicazioni del pediatra o del foglietto", "Vesti leggero, offri liquidi spesso e non fare spugnature fredde o bagni ghiacciati", "Vai dal medico o in pronto soccorso con lattanti sotto 3 mesi con febbre, difficoltà respiratoria, rigidità del collo, macchie che non scompaiono premendo, convulsioni o sonnolenza anomala", "Se il bambino è attivo, beve e gioca, la febbre da sola raramente è un'emergenza"], "warn": "Mai aspirina ai bambini senza indicazione medica specifica."}, {"id": "baby-care", "cat": "family", "title": "Curare un neonato senza corrente", "intro": "Senza elettricità e acqua calda, le priorità sono calore, alimentazione sicura e igiene con poca acqua.", "steps": ["Mantieni il neonato caldo con contatto pelle a pelle, strati asciutti e berretto", "Allattamento: continua se possibile, è sicuro anche senza frigorifero", "Latte artificiale: prepara con acqua potabile bollita e raffreddata, dosi esatte, biberon lavati con cura", "Non diluire mai il latte per farlo durare di più: è pericoloso", "Pannolini e igiene: cambi frequenti, acqua pulita e sacchetti sigillati per i rifiuti"], "warn": "Con neonati, febbre, rifiuto del cibo o pannolini asciutti richiedono valutazione medica rapida."}, {"id": "kids-calm", "cat": "family", "title": "Aiutare i bambini a farcela", "intro": "In emergenza i bambini guardano gli adulti: calma, routine e spiegazioni semplici li proteggono più delle bugie.", "steps": ["Spiega con parole semplici e oneste cosa succede e cosa state facendo", "Mantieni routine possibili: pasti, sonno, un gioco o libro familiare", "Dai piccoli compiti adatti all'età: aiutare fa sentire utili e meno impotenti", "Limita notizie e immagini forti, soprattutto prima di dormire", "Accogli paura, pianto e regressioni senza sgridare: sono reazioni normali"], "warn": "Se dopo settimane restano incubi, paure intense o cambiamenti forti, parla con pediatra o psicologo."}, {"id": "family-plan", "cat": "family", "title": "Piano familiare per i bambini", "intro": "Un piano provato prima evita panico e separazioni: punti di ritrovo, contatti e ruoli chiari per tutti.", "steps": ["Scegli due punti di ritrovo: vicino casa per incendi, fuori quartiere per evacuazioni", "Designa un contatto fuori zona che tutti chiamano o scrivono se le reti locali sono intasate", "Insegna ai bambini nome completo, indirizzo, telefono dei genitori e come chiamare il 112", "Prepara zaini personali con acqua, cibo, torcia, documenti in copia e un oggetto confortante", "Prova il piano due volte l'anno, anche di notte e con vie di uscita alternative"], "warn": "Scrivi il piano su carta e fotografalo: telefoni scarichi o persi non devono cancellarlo."}, {"id": "lost-child", "cat": "family", "title": "Bambino smarrito o disperso", "intro": "I primi minuti contano: cercare bene vicino e chiamare aiuto presto, senza vergogna di 'disturbare'.", "steps": ["Chiama subito il 112: per i bambini non si aspetta, le ricerche partono prima", "Controlla pericoli immediati vicini: acqua, strade, pozzi, auto, cantieri", "Descrivi abbigliamento, età, altezza, ultima posizione e direzione, con foto recente", "In luoghi affollati avvisa personale e sicurezza e fai bloccare le uscite", "Resta raggiungibile e lascia una persona al punto in cui il bambino è stato visto l'ultima volta"], "warn": "Insegna ai bambini: se ti perdi, fermati, resta visibile e chiedi aiuto a un adulto in divisa o a una mamma con bambini."}, {"id": "elders-special-needs", "cat": "family", "title": "Anziani e persone con bisogni speciali", "intro": "Evacuazioni e blackout colpiscono di più chi ha mobilità ridotta, terapie continue o apparecchi medicali elettrici.", "steps": ["Prepara scorta di farmaci per almeno una settimana, elenco terapie e copie di documenti sanitari", "Chi usa ossigeno, dialisi o apparecchi elettrici deve avere piano con ASL, gestore elettrico e 112 in emergenza", "Tieni ausili a portata: occhiali, apparecchi acustici con batterie, bastone, sedia a rotelle", "Organizza rete di vicini e familiari che controllano ogni giorno durante ondate di calore o blackout", "In evacuazione porta caricatori, batterie e istruzioni degli apparecchi, e segnala subito ai soccorritori i bisogni speciali"], "warn": "Non aspettare l'ultimo momento per evacuare chi si muove lentamente: partire presto è la protezione migliore."}, {"id": "emergency-toilet", "cat": "hygiene", "title": "WC di emergenza e rifiuti", "intro": "Senza acqua o fognatura funzionante, gestire i rifiuti in sicurezza previene malattie per tutta la famiglia o il campo.", "steps": ["Usa un secchio robusto con sacco resistente, coperchio e un po' di lettiera, segatura o terra sul fondo", "Separa se possibile urine e feci: riduce odori e volume", "Chiudi e sostituisci il sacco ogni giorno, lontano da cibo e acqua potabile", "In natura, scava buche di almeno 15-20 cm a più di 60 metri da acqua e campo e ricopri con terra", "Disinfetta mani e superfici dopo ogni uso e tieni carta e sacchetti a portata"], "warn": "Mai scaricare rifiuti in fiumi, torrenti o vicino a pozzi: contamina l'acqua di tutti."}, {"id": "handwashing", "cat": "hygiene", "title": "Lavarsi le mani con poca acqua", "intro": "Mani pulite prevengono diarrea e infezioni più di molti farmaci: anche con poca acqua si può fare bene.", "steps": ["Usa una bottiglia o tanica con rubinetto lento: un filo d'acqua basta con sapone e strofinamento di 20 secondi", "Insapona mani, polsi, tra le dita e sotto le unghie prima di risciacquare", "Gel alcolico almeno al 60% quando le mani non sono visibilmente sporche", "Lavati sempre dopo WC, rifiuti e animali, prima di cucinare e mangiare e dopo aver curato ferite", "Tieni sapone, asciugamano personale o carta e gel nel kit igiene"], "warn": "L'acqua di risciacquo sporca non va riusata per bere o cucinare: raccoglila e smaltiscila lontano dal campo."}];
+var FM=[{"title": "Capitolo 1 — Introduzione", "body": "Perché prepararsi e cosa significa sopravvivere: il manuale nasce per militari isolati in territorio ostile, ma i principi valgono per escursionisti, viaggiatori e chiunque si trovi senza aiuti.", "steps": ["Sopravvivere è restare vivi finché arrivano i soccorsi o si raggiunge un luogo sicuro", "Conoscenza e pratica contano più dell'attrezzatura", "Ogni ambiente richiede adattamenti diversi: montagna, mare, deserto, città"]}, {"title": "Capitolo 2 — Psicologia della sopravvivenza", "body": "Paura, stress, solitudine e noia possono uccidere quanto il freddo: il manuale insegna a riconoscere le reazioni e a mantenere la volontà di vivere.", "steps": ["La paura è normale, il panico si gestisce con compiti concreti", "Darsi obiettivi piccoli e raggiungibili mantiene il morale", "Routine, igiene e ordine del campo proteggono la mente"]}, {"title": "Capitolo 3 — Pianificazione e kit di sopravvivenza", "body": "Cosa portare sempre con sé e come pianificare prima di partire: kit personale, segnali, acqua, fuoco e primo soccorso in pochi etti.", "steps": ["Lascia detto percorso e ora di rientro", "Kit essenziale: lama, fuoco, contenitore per acqua, segnali, primo soccorso", "Adatta il kit a clima e ambiente, controllalo regolarmente"]}, {"title": "Capitolo 4 — Medicina di base in sopravvivenza", "body": "Primo soccorso sul campo senza ospedale: emorragie, shock, fratture, ustioni, malattie e igiene per restare efficienti.", "steps": ["Ferma emorragie e tratta lo shock per primi", "Immobilizza fratture e proteggi le ferite dalle infezioni", "Igiene di mani, acqua e cibo previene la maggior parte delle malattie"]}, {"title": "Capitolo 5 — Riparo", "body": "Scegliere il posto e costruire ripari con materiali naturali o di fortuna, in ogni clima: isolamento dal suolo e protezione dal vento sono le chiavi.", "steps": ["Riparo piccolo, basso e isolato dal terreno", "Evita alvei, creste ventose e rami morti sopra la testa", "Materiali locali: foglie, rami, neve, telo"]}, {"title": "Capitolo 6 — Approvvigionamento idrico", "body": "Trovare acqua in natura, renderla potabile e conservarla: bollitura, filtri, distillatori solari e segnali che indicano sorgenti.", "steps": ["Cerca valli, vegetazione verde e tracce di animali", "Bollire è il metodo più sicuro per rendere potabile l'acqua", "Raccogli rugiada e pioggia con teli e contenitori"]}, {"title": "Capitolo 7 — Fuoco", "body": "Accendere e mantenere il fuoco con e senza fiammiferi: inneschi, strutture, legno adatto e uso per calore, cucina e segnali.", "steps": ["Prepara innesco, legnetti e legna prima di accendere", "Strutture diverse per fiamma, brace e durata", "Spegnimento completo sempre, prima di lasciare il campo"]}, {"title": "Capitolo 8 — Approvvigionamento alimentare", "body": "Caccia, pesca, trappole e conservazione del cibo in emergenza, con le cautele igieniche per non ammalarsi.", "steps": ["Pesce e piccoli animali sono le proteine più accessibili", "Cuoci sempre fino in fondo carne e pesce", "Conserva il cibo lontano dal riparo e dagli animali"]}, {"title": "Capitolo 9 — Piante commestibili", "body": "Riconoscere piante utili per cibo, medicina e materiali, con le regole per evitare quelle tossiche.", "steps": ["Mangia solo ciò che identifichi con certezza", "Impara le specie della tua zona prima di averne bisogno", "Parti diverse della stessa pianta possono essere commestibili o velenose"]}, {"title": "Capitolo 10 — Piante velenose", "body": "Le piante tossiche più pericolose e come riconoscerle: contatto, ingestione e cosa fare in caso di avvelenamento.", "steps": ["Conosci le tossiche comuni: cicuta, oleandro, belladonna", "Non usare app o foto da sole per decidere", "In caso di ingestione chiama il 112 e conserva un campione"]}, {"title": "Capitolo 11 — Animali pericolosi", "body": "Serpenti, insetti, ragni e grandi animali: prevenzione, distanza e primo soccorso dopo morsi e punture.", "steps": ["Distanza e attenzione dove metti mani e piedi", "Morso di vipera: immobilizza e vai in ospedale, niente tagli o succhiamenti", "Controlla zecche e punture dopo escursioni"]}, {"title": "Capitolo 12 — Armi, attrezzi ed equipaggiamento di fortuna", "body": "Costruire utensili, corde, contenitori e strumenti con materiali naturali quando l'attrezzatura manca o si rompe.", "steps": ["Lame, punte e contenitori si ricavano da legno, pietra e lattine", "Corde da fibre vegetali o strisce di corteccia", "Improvvisare è un'abilità: si allena prima"]}, {"title": "Capitolo 13 — Sopravvivenza nel deserto", "body": "Caldo estremo, acqua scarsa e orientamento in ambienti aridi: riposare di giorno, muoversi nelle ore fresche, ombra e razionamento intelligente.", "steps": ["Ombra e riposo nelle ore centrali", "Bevi regolarmente, non razionare l'acqua fino a disidratarti", "Segnala con specchio e segnali a terra grandi e contrastanti"]}, {"title": "Capitolo 14 — Sopravvivenza tropicale", "body": "Giungla e ambienti umidi: acqua abbondante ma contaminata, insetti, malattie e ripari sopraelevati.", "steps": ["Bolli o disinfetta sempre l'acqua", "Proteggiti da insetti e sanguisughe, controlla la pelle", "Riparo sollevato da terra e lontano da corsi d'acqua in piena"]}, {"title": "Capitolo 15 — Sopravvivenza con clima freddo", "body": "Neve, vento e gelo: strati di vestiti, ripari di neve, prevenzione di ipotermia e congelamento, movimento sulla neve.", "steps": ["Vestiti a strati, asciutti, protezione da vento e umidità", "Non sudare dentro i vestiti: regola gli strati prima dello sforzo", "Ripari di neve ben ventilati restano vicino a 0 °C"]}, {"title": "Capitolo 16 — Sopravvivenza in mare", "body": "Zattere, acqua, cibo, segnali e protezione da sole e freddo in caso di naufragio o abbandono dell'imbarcazione.", "steps": ["Resta con l'imbarcazione o la zattera: è più visibile di un nuotatore", "Raziona acqua, raccogli pioggia, proteggi la pelle dal sole", "Segnala con specchio, razzi, fischio e oggetti colorati"]}, {"title": "Capitolo 17 — Attraversamento di corsi d'acqua", "body": "Guadi, nuoto con attrezzatura e zattere improvvisate: valutare corrente, profondità e punti di uscita prima di entrare.", "steps": ["Non attraversare acqua in piena o sopra il ginocchio con corrente forte", "Cerca guadi larghi e poco profondi, usa un bastone di appoggio", "Slaccia zaino e cinture per liberartene se cadi"]}, {"title": "Capitolo 18 — Orientamento", "body": "Carta, bussola, sole, stelle e terreno: determinare posizione e direzione senza strumenti elettronici.", "steps": ["Stella Polare a nord, ombre e orologio per il sud", "Orienta la carta e riconosci gli elementi del terreno", "Segna il percorso e voltati spesso per il ritorno"]}, {"title": "Capitolo 19 — Segnalazione", "body": "Farsi trovare: segnali visivi, sonori, radio e codici internazionali di soccorso terra-aria.", "steps": ["Tre segnali ripetuti significano soccorso", "Specchio di giorno, luce e fischio di notte", "Segnali a terra grandi, geometrici e contrastanti"]}, {"title": "Capitolo 20 — Ambienti ostili e rientro", "body": "Muoversi in territorio pericoloso, evitare rischi e raggiungere un luogo sicuro pianificando percorso, soste e segnali.", "steps": ["Pianifica rotta, alternative e tempi prima di muoverti", "Conserva energie e acqua, evita sforzi inutili", "Resta prevedibile per chi ti cerca"]}, {"title": "Appendici — Kit, nodi e riferimenti", "body": "Tabelle e riferimenti rapidi del manuale: contenuto del kit, nodi, segnali e schede riassuntive da consultare sul campo.", "steps": ["Checklist del kit personale e di gruppo", "Nodi essenziali e loro usi", "Codici di segnalazione e priorità di sopravvivenza"]}];
+var TRIAGE=[{"label": "Qualcuno è ferito o sta male", "sub": "Primo soccorso rapido", "icon": "✚", "children": [{"label": "Non respira / incosciente", "sub": "Chiama il 112 e inizia le compressioni", "icon": "›", "guide": "cpr"}, {"label": "Sanguina molto", "sub": "Compressione forte e immediata", "icon": "›", "guide": "severe-bleeding"}, {"label": "Sta soffocando", "sub": "Colpi sulla schiena e compressioni", "icon": "›", "guide": "choking"}, {"label": "Dolore al petto, viso o braccio deboli", "sub": "Possibile infarto o ictus: 112 subito", "icon": "›", "guide": "stroke-heart-attack"}, {"label": "Ustione", "sub": "Raffredda con acqua corrente", "icon": "›", "guide": "burns"}, {"label": "Osso rotto o distorsione", "sub": "Immobilizza senza raddrizzare", "icon": "›", "guide": "fractures-sprains"}, {"label": "Freddo, tremore, confusione", "sub": "Ipotermia e congelamento", "icon": "›", "guide": "hypothermia"}, {"label": "Caldo, nausea, pelle bollente", "sub": "Colpo di calore", "icon": "›", "guide": "heat-illness"}, {"label": "Allergia grave, respiro difficile", "sub": "Adrenalina se disponibile, 112", "icon": "›", "guide": "anaphylaxis"}, {"label": "Morso di vipera", "sub": "Fermo, arto immobilizzato, ospedale", "icon": "›", "guide": "snakebite"}, {"label": "Colpo in testa", "sub": "Segnali d'allarme da osservare", "icon": "›", "guide": "head-injury"}, {"label": "Diabetico confuso o sudato", "sub": "Zucchero rapido se cosciente", "icon": "›", "guide": "diabetic-emergency"}, {"label": "Avvelenamento o overdose", "sub": "Chiama il 112, niente vomito indotto", "icon": "›", "guide": "poisoning"}, {"label": "Annegamento", "sub": "Soccorso in acqua e RCP", "icon": "›", "guide": "drowning"}, {"label": "Scossa elettrica", "sub": "Stacca la corrente prima di toccare", "icon": "›", "guide": "electric-shock"}]}, {"label": "Sono perso", "sub": "Coordinate, freccia per tornare, segnali", "icon": "◎", "children": [{"label": "Apri «Sono perso» con GPS", "sub": "Coordinate grandi e messaggio HELP", "icon": "◎", "action": "lost"}, {"label": "Camminare senza perdersi", "sub": "Fermarsi e tornare all'ultimo punto certo", "icon": "›", "guide": "staying-found"}, {"label": "Segnalare SOS", "sub": "Fischio, luce, fumo", "icon": "›", "guide": "sos-signals"}, {"label": "Aiutare i soccorritori a trovarti", "sub": "Restare visibili e prevedibili", "icon": "›", "guide": "helping-searchers"}, {"label": "Carta e bussola", "sub": "Orientarsi senza telefono", "icon": "›", "guide": "map-compass"}, {"label": "Orientarsi con le stelle", "sub": "La Stella Polare indica il nord", "icon": "›", "guide": "stars"}]}, {"label": "Meteo pericoloso", "sub": "Tempeste, alluvioni, caldo, neve", "icon": "☁", "children": [{"label": "Alluvione o piena", "sub": "Mai attraversare acqua in movimento", "icon": "›", "guide": "flood"}, {"label": "Terremoto", "sub": "Proteggiti, poi esci in area aperta", "icon": "›", "guide": "earthquake"}, {"label": "Incendio boschivo e fumo", "sub": "Allontanati presto, chiama il 112", "icon": "›", "guide": "wildfire"}, {"label": "Fulmini e temporale", "sub": "Se tuona, rientra", "icon": "›", "guide": "weather-hazards"}, {"label": "Ondata di calore", "sub": "Anziani e bambini a rischio", "icon": "›", "guide": "extreme-heat"}, {"label": "Tormenta di neve e ghiaccio", "sub": "Resta in casa o in auto attrezzata", "icon": "›", "guide": "blizzard"}, {"label": "Tornado", "sub": "Stanza interna, piano basso", "icon": "›", "guide": "tornado"}, {"label": "Tempesta violenta e mareggiata", "sub": "Lontano da coste e moli", "icon": "›", "guide": "hurricane"}]}, {"label": "Problemi in auto", "sub": "Guasti, ruote, batteria, neve", "icon": "▣", "children": [{"label": "Guasto in strada", "sub": "Triangolo, giubbotto, distanza dal traffico", "icon": "›", "guide": "car-breakdown"}, {"label": "Ruota bucata", "sub": "Cambiarla in sicurezza", "icon": "›", "guide": "flat-tire"}, {"label": "Batteria scarica", "sub": "Cavi nell'ordine giusto", "icon": "›", "guide": "jump-start"}, {"label": "Auto in fiamme", "sub": "Fuori e lontano, chiama il 112", "icon": "›", "guide": "car-fire"}, {"label": "Auto in acqua", "sub": "Esci dai finestrini subito", "icon": "›", "guide": "car-in-water"}, {"label": "Bloccato in auto con neve", "sub": "Resta nel veicolo, scarico libero", "icon": "›", "guide": "stranded-winter"}, {"label": "Kit di emergenza per l'auto", "sub": "Cosa tenere sempre a bordo", "icon": "›", "guide": "car-kit"}]}, {"label": "Problemi in casa", "sub": "Gas, incendio, blackout, acqua", "icon": "⌂", "children": [{"label": "Odore di gas", "sub": "Niente interruttori, fuori, chiama da fuori", "icon": "›", "guide": "gas-leak"}, {"label": "Incendio in casa", "sub": "Esci, chiudi le porte, 112", "icon": "›", "guide": "house-fire"}, {"label": "Mal di testa e nausea in casa", "sub": "Possibile monossido: fuori subito", "icon": "›", "guide": "carbon-monoxide"}, {"label": "Blackout", "sub": "Frigo, torce, generatori sicuri", "icon": "›", "guide": "power-outage"}, {"label": "Tubo rotto o gelato", "sub": "Chiudi l'acqua generale", "icon": "›", "guide": "burst-pipe"}, {"label": "Cavi elettrici caduti", "sub": "Stai ad almeno 10 metri", "icon": "›", "guide": "downed-power-lines"}, {"label": "Kit di emergenza 72 ore", "sub": "Tre giorni di autonomia", "icon": "›", "guide": "72-hour-kit"}]}, {"label": "Bambino, anziano o persona fragile", "sub": "Febbre, neonati, piano familiare", "icon": "♥", "children": [{"label": "Primo soccorso bambini", "sub": "Dosi e manovre diverse dagli adulti", "icon": "›", "guide": "children-first-aid"}, {"label": "Febbre nel bambino", "sub": "Quando andare dal medico", "icon": "›", "guide": "child-fever"}, {"label": "Bambino smarrito", "sub": "Chiama subito il 112", "icon": "›", "guide": "lost-child"}, {"label": "Neonato senza corrente", "sub": "Calore, latte sicuro, igiene", "icon": "›", "guide": "baby-care"}, {"label": "Anziani e bisogni speciali", "sub": "Farmaci, apparecchi, evacuazione precoce", "icon": "›", "guide": "elders-special-needs"}, {"label": "Piano familiare", "sub": "Punti di ritrovo e contatti", "icon": "›", "guide": "family-plan"}]}, {"label": "Il cane sta male", "sub": "Caldo, veleni, ferite", "icon": "◉", "children": [{"label": "Colpo di calore", "sub": "Ombra, acqua fresca, veterinario", "icon": "›", "guide": "goodboy-heat"}, {"label": "Ha mangiato qualcosa di tossico", "sub": "Chiama subito il veterinario", "icon": "›", "guide": "goodboy-toxic"}, {"label": "Sta soffocando", "sub": "Liberare le vie aeree", "icon": "›", "guide": "goodboy-choking"}, {"label": "Tagli e zampe ferite", "sub": "Compressione e pulizia", "icon": "›", "guide": "goodboy-wounds"}, {"label": "Non respira", "sub": "RCP per cani", "icon": "›", "guide": "goodboy-cpr"}, {"label": "Kit di emergenza per il cane", "sub": "Borsa pronta per evacuazioni", "icon": "›", "guide": "goodboy-pack"}]}, {"label": "Acqua, fuoco o riparo", "sub": "Le basi per restare vivi fuori", "icon": "△", "children": [{"label": "Trovare l'acqua", "sub": "Valli, vegetazione, rugiada", "icon": "›", "guide": "finding-water"}, {"label": "Rendere l'acqua potabile", "sub": "Bollire è il metodo più sicuro", "icon": "›", "guide": "purifying-water"}, {"label": "Accendere un fuoco", "sub": "Due metodi indipendenti", "icon": "›", "guide": "starting-fire"}, {"label": "Fuoco con tempo umido", "sub": "Legno asciutto dentro quello bagnato", "icon": "›", "guide": "wet-weather-fire"}, {"label": "Scegliere dove ripararsi", "sub": "Isolamento dal suolo e dal vento", "icon": "›", "guide": "shelter-basics"}, {"label": "Riparo con telo", "sub": "Tre configurazioni rapide", "icon": "›", "guide": "tarp-shelters"}, {"label": "Fermati, pensa, osserva, pianifica", "sub": "Il freno contro il panico", "icon": "›", "guide": "stop"}, {"label": "La regola dei 3", "sub": "Le priorità in ordine", "icon": "›", "guide": "rule-of-threes"}]}];
+var byId={}; GUIDES.forEach(function(g){byId[g.id]=g});
+var catById={}; CATS.forEach(function(c){catById[c.id]=c});
+var curGuide=null,curCat=null,guideReturn="home",curFm=0;
+function $(id){return document.getElementById(id)}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},2600)}
+function go(v){
+  document.querySelectorAll(".view").forEach(function(s){s.classList.remove("on")});
+  $("v-"+v).classList.add("on");
+  var navMap={home:"home",cat:"home",guide:"home",search:"search",triage:"triage",library:"tools",fm:"tools",map:"map",mesh:"tools",light:"light",tools:"tools",hardware:"tools"};
+  document.querySelectorAll(".navbtn").forEach(function(b){b.classList.toggle("on",b.dataset.nav===navMap[v])});
+  window.scrollTo(0,0);
+  if(v==="map")initMap();
+  if(v==="search")setTimeout(function(){$("q").focus()},60);
+}
+/* ---------- home ---------- */
+function renderHome(){
+  $("catGrid").innerHTML=CATS.map(function(c){
+    var n=GUIDES.filter(function(g){return g.cat===c.id}).length;
+    return '<button class="tile" style="--c:'+c.color+'" onclick="openCat(\''+c.id+'\')">'+c.icon+'<span class="n">'+c.name+'</span><span class="c">'+n+' guide</span></button>';
+  }).join("");
+  var tools=[
+    ["Biblioteca","Manuale FM 21-76 e guida da campo","library","#ffa53d"],
+    ["GPS e mappa","Sono perso, waypoint, freccia, sole","map","#37c978"],
+    ["Chat mesh","Messaggi rapidi stile ESP-NOW","mesh","#4da3ff"],
+    ["Torcia e SOS","Bianca, rossa, strobo Morse","light","#ffc21c"],
+    ["Strumenti","Bussola, kit 72 ore, note","tools","#c792ff"],
+    ["Scheda ESP32","Hotspot, mesh e mappe offline vere","hardware","#ff7a00"]];
+  $("toolGrid").innerHTML=tools.map(function(t){
+    return '<button class="tile" style="--c:'+t[3]+'" onclick="go(\''+t[2]+'\')"><span class="n">'+t[0]+'</span><span class="c">'+t[1]+'</span></button>';
+  }).join("");
+}
+function openCat(id){
+  curCat=id;var c=catById[id];
+  $("catTitle").textContent=c.name;$("catLead").textContent=c.lead;
+  var list=GUIDES.filter(function(g){return g.cat===id});
+  $("catList").innerHTML=list.map(function(g,i){
+    return '<button class="item" onclick="openGuide(\''+g.id+'\',\'cat\')"><span class="num">'+(i+1)+'</span><span><span class="tt">'+esc(g.title)+'</span><br><span class="ss">'+esc(g.intro.split(".")[0])+'.</span></span><span class="chev">›</span></button>';
+  }).join("");
+  go("cat");
+}
+function openGuide(id,ret){
+  var g=byId[id];if(!g)return;curGuide=g;guideReturn=ret||guideReturn||"home";
+  var c=catById[g.cat];
+  var lbl=$("guideCat");lbl.textContent=c.name;lbl.style.setProperty("--c",c.color);
+  $("guideTitle").textContent=g.title;
+  $("guideIntro").textContent=g.intro;
+  $("guide112").style.display=(g.cat==="firstaid"||g.cat==="family"||g.cat==="goodboy")?"block":"none";
+  $("guideSteps").innerHTML=g.steps.map(function(s){return "<li>"+esc(s)+"</li>"}).join("");
+  $("guideWarn").innerHTML="<strong>Attenzione.</strong> "+esc(g.warn);
+  var sibs=GUIDES.filter(function(x){return x.cat===g.cat});
+  var i=sibs.indexOf(g);
+  $("prevGuide").style.visibility=i>0?"visible":"hidden";
+  $("nextGuide").style.visibility=i<sibs.length-1?"visible":"hidden";
+  $("prevGuide").onclick=function(){if(i>0)openGuide(sibs[i-1].id,guideReturn)};
+  $("nextGuide").onclick=function(){if(i<sibs.length-1)openGuide(sibs[i+1].id,guideReturn)};
+  go("guide");
+}
+function backFromGuide(){
+  if(guideReturn==="cat"&&curCat){openCat(curCat)}
+  else go(guideReturn||"home");
+}
+function copyText(txt,msg){
+  if(!txt){toast("Niente da copiare");return}
+  function done(){toast(msg||"Copiato")}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallback()})}
+  else fallback();
+  function fallback(){var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){toast("Copia non riuscita")}document.body.removeChild(ta)}
+}
+function copyGuide(){
+  if(!curGuide)return;
+  var t=curGuide.title+"\n"+curGuide.intro+"\n"+curGuide.steps.map(function(s,i){return (i+1)+". "+s}).join("\n")+"\nAttenzione: "+curGuide.warn;
+  copyText(t,"Guida copiata");
+}
+/* ---------- search ---------- */
+function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+function doSearch(){
+  var q=norm($("q").value.trim());
+  if(q.length<2){$("searchResults").innerHTML="";$("searchCount").textContent="Scrivi almeno 2 lettere, oppure tocca un argomento qui sopra.";return}
+  var words=q.split(/\s+/);
+  var res=GUIDES.map(function(g){
+    var hay=norm(g.title+" "+catById[g.cat].name+" "+g.intro+" "+g.steps.join(" ")+" "+g.warn);
+    var score=0;words.forEach(function(w){if(norm(g.title).indexOf(w)>-1)score+=5;if(hay.indexOf(w)>-1)score+=1});
+    return {g:g,score:score};
+  }).filter(function(r){return r.score>=words.length}).sort(function(a,b){return b.score-a.score});
+  var fmRes=FM.filter(function(f){return norm(f.title+" "+f.body).indexOf(words[0])>-1});
+  $("searchCount").textContent=res.length+" guide trovate"+(fmRes.length?", più "+fmRes.length+" capitoli del manuale":"")+".";
+  $("searchResults").innerHTML=res.map(function(r){
+    return '<button class="item" onclick="openGuide(\''+r.g.id+'\',\'search\')"><span class="num">›</span><span><span class="tt">'+esc(r.g.title)+'</span><br><span class="ss">'+catById[r.g.cat].name+'</span></span><span class="chev">›</span></button>';
+  }).join("")+fmRes.map(function(f){
+    return '<button class="item" onclick="openFm('+FM.indexOf(f)+')"><span class="num">FM</span><span><span class="tt">'+esc(f.title)+'</span><br><span class="ss">Manuale FM 21-76</span></span><span class="chev">›</span></button>';
+  }).join("");
+}
+/* ---------- triage ---------- */
+function renderTriage(level){
+  var node=level===undefined?TRIAGE:level;
+  var html="";
+  if(node!==TRIAGE)html+='<button class="back" onclick="renderTriage()">‹ Ricomincia il triage</button>';
+  html+='<div class="list">'+node.map(function(o,i){
+    return '<button class="item" onclick="triagePick('+TRIAGE_PATH+','+i+')"><span class="num">'+(o.icon||"›")+'</span><span><span class="tt">'+esc(o.label)+'</span>'+(o.sub?'<br><span class="ss">'+esc(o.sub)+'</span>':"")+'</span><span class="chev">›</span></button>';
+  }).join("")+"</div>";
+  $("triageBody").innerHTML=html;
+}
+var TRIAGE_PATH="null";
+function triagePick(path,i){
+  var node=TRIAGE;
+  if(path){path.split(".").forEach(function(p){node=node[+p].children})}
+  var o=node[i];
+  if(o.action==="lost"){go("map");lostMode();return}
+  if(o.guide){openGuide(o.guide,"triage");return}
+  if(o.children){
+    TRIAGE_PATH=path?path+"."+i:String(i);
+    $("triageLead").innerHTML=esc(o.label)+" — cosa esattamente?";
+    var html='<button class="back" onclick="resetTriage()">‹ Ricomincia il triage</button><div class="list">'+o.children.map(function(c,j){
+      return '<button class="item" onclick="triagePick(\''+TRIAGE_PATH+'\','+j+')"><span class="num">'+(c.icon||"›")+'</span><span><span class="tt">'+esc(c.label)+'</span>'+(c.sub?'<br><span class="ss">'+esc(c.sub)+'</span>':"")+'</span><span class="chev">›</span></button>';
+    }).join("")+"</div>";
+    $("triageBody").innerHTML=html;window.scrollTo(0,0);
+  }
+}
+function resetTriage(){
+  TRIAGE_PATH="null";
+  $("triageLead").innerHTML='Tocca cosa non va. Se qualcuno è in pericolo di vita, chiama prima il <a href="tel:112"><strong>112</strong></a>.';
+  $("triageBody").innerHTML='<div class="list">'+TRIAGE.map(function(o,i){
+    return '<button class="item" onclick="triagePick(null,'+i+')"><span class="num">'+(o.icon||"›")+'</span><span><span class="tt">'+esc(o.label)+'</span>'+(o.sub?'<br><span class="ss">'+esc(o.sub)+'</span>':"")+'</span><span class="chev">›</span></button>';
+  }).join("")+"</div>";
+}
+/* ---------- library / FM ---------- */
+function renderFm(){
+  $("fmList").innerHTML=FM.map(function(f,i){
+    return '<button class="item" onclick="openFm('+i+')"><span class="num">'+(i+1)+'</span><span><span class="tt">'+esc(f.title)+'</span><br><span class="ss">'+esc(f.body.split(".")[0])+'.</span></span><span class="chev">›</span></button>';
+  }).join("");
+}
+function openFm(i){
+  curFm=i;var f=FM[i];
+  $("fmTitle").textContent=f.title;$("fmBody").textContent=f.body;
+  $("fmSteps").innerHTML=f.steps.map(function(s){return "<li>"+esc(s)+"</li>"}).join("");
+  $("prevFm").style.visibility=i>0?"visible":"hidden";
+  $("nextFm").style.visibility=i<FM.length-1?"visible":"hidden";
+  $("prevFm").onclick=function(){if(i>0)openFm(i-1)};
+  $("nextFm").onclick=function(){if(i<FM.length-1)openFm(i+1)};
+  go("fm");
+}
+/* ---------- GPS / mappa ---------- */
+var map=null,meMarker=null,trackLine=null,wpMarkers=[],pos=null,watchId=null,startPoint=null,waypoints=[],track=[],tripDist=0,gotoTarget=null,heading=null,sunAlarm=false,sunAlarmFired=false;
+function initMap(){
+  if(map){setTimeout(function(){map.invalidateSize()},80);return}
+  if(typeof L==="undefined"){$("map").innerHTML='<p style="padding:20px" class="small">Mappa non caricata (serve rete per le tile). Coordinate, waypoint e freccia qui sotto funzionano comunque con il GPS.</p>';return}
+  map=L.map("map").setView([41.9,12.5],6);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"}).addTo(map);
+  trackLine=L.polyline([],{color:"#37c978",weight:4}).addTo(map);
+  map.on("click",function(e){addWaypoint(e.latlng.lat,e.latlng.lng,"Punto "+(waypoints.length+1))});
+  setTimeout(function(){map.invalidateSize()},80);
+}
+function fmtDist(m){
+  if(m<1000)return Math.round(m)+" m";
+  return (m/1000).toFixed(m<10000?2:1).replace(".",",")+" km";
+}
+function haversine(a,b){
+  var R=6371000,dLa=(b.lat-a.lat)*Math.PI/180,dLo=(b.lon-a.lon)*Math.PI/180;
+  var h=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLo/2)*Math.sin(dLo/2);
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+function bearing(a,b){
+  var dLo=(b.lon-a.lon)*Math.PI/180,la1=a.lat*Math.PI/180,la2=b.lat*Math.PI/180;
+  var y=Math.sin(dLo)*Math.cos(la2),x=Math.cos(la1)*Math.sin(la2)-Math.sin(la1)*Math.cos(la2)*Math.cos(dLo);
+  return (Math.atan2(y,x)*180/Math.PI+360)%360;
+}
+var DIRS=["N","NE","E","SE","S","SO","O","NO"];
+function dirName(d){return DIRS[Math.round(d/45)%8]}
+function toggleGPS(){
+  if(watchId!==null){
+    navigator.geolocation.clearWatch(watchId);watchId=null;
+    $("gpsBtn").textContent="Attiva GPS";$("gpsPill").textContent="GPS: spento";toast("GPS spento");return;
+  }
+  if(!navigator.geolocation){toast("Geolocalizzazione non disponibile su questo dispositivo");return}
+  $("gpsBtn").textContent="GPS in ricerca…";
+  watchId=navigator.geolocation.watchPosition(onPos,onPosErr,{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
+}
+function onPosErr(e){
+  $("gpsBtn").textContent="Attiva GPS";
+  if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null}
+  toast(e.code===1?"Permesso posizione negato: attivalo nelle impostazioni del browser":"Posizione non disponibile: prova all'aperto");
+  $("gpsPill").textContent="GPS: errore";
+}
+function onPos(p){
+  var c=p.coords,newPos={lat:c.latitude,lon:c.longitude};
+  if(pos&&haversine(pos,newPos)>3){tripDist+=haversine(pos,newPos);track.push(newPos)}
+  else if(!track.length)track.push(newPos);
+  pos=newPos;
+  $("gpsBtn").textContent="Spegni GPS";
+  $("gpsPill").textContent="GPS: attivo ±"+Math.round(c.accuracy)+" m";
+  $("kPos").textContent=c.latitude.toFixed(5)+", "+c.longitude.toFixed(5);
+  $("kAcc").textContent="±"+Math.round(c.accuracy)+" m";
+  $("kSpeed").textContent=(c.speed!==null&&c.speed!==undefined&&!isNaN(c.speed))?(c.speed*3.6).toFixed(1).replace(".",",")+" km/h":"—";
+  $("kAlt").textContent=(c.altitude!==null&&c.altitude!==undefined)?Math.round(c.altitude)+" m":"—";
+  $("kHead").textContent=(c.heading!==null&&c.heading!==undefined&&!isNaN(c.heading))?Math.round(c.heading)+"° "+dirName(c.heading):"—";
+  $("kTrip").textContent=fmtDist(tripDist);
+  if(map){
+    if(!meMarker){meMarker=L.circleMarker([pos.lat,pos.lon],{radius:9,color:"#fff",weight:3,fillColor:"#37c978",fillOpacity:1}).addTo(map);map.setView([pos.lat,pos.lon],16)}
+    else meMarker.setLatLng([pos.lat,pos.lon]);
+    if(trackLine)trackLine.setLatLngs(track.map(function(t){return [t.lat,t.lon]}));
+  }
+  updateSun();renderWaypoints();updateGoto();
+}
+function needPos(){
+  if(!pos){toast("Attiva prima il GPS");if(watchId===null)toggleGPS();return true}
+  return false;
+}
+function setStart(){
+  if(needPos())return;
+  startPoint={lat:pos.lat,lon:pos.lon,name:"Partenza"};
+  addWaypoint(pos.lat,pos.lon,"Partenza",true);
+  toast("Punto di partenza segnato");
+}
+function addWaypointHere(){
+  if(needPos())return;
+  addWaypoint(pos.lat,pos.lon,"Punto "+(waypoints.length+1));
+}
+function addWaypoint(lat,lon,name,replaceStart){
+  if(replaceStart)waypoints=waypoints.filter(function(w){return w.name!=="Partenza"});
+  var wp={lat:lat,lon:lon,name:name};waypoints.push(wp);
+  if(map){
+    var m=L.marker([lat,lon]).addTo(map).bindPopup(name+"<br>"+lat.toFixed(5)+", "+lon.toFixed(5));
+    wpMarkers.push(m);
+  }
+  renderWaypoints();toast("Waypoint «"+name+"» aggiunto");
+}
+function renderWaypoints(){
+  var el=$("wpList");
+  if(!waypoints.length){el.innerHTML='<p class="small">Nessun waypoint. Attiva il GPS e segna partenza, auto, campo o acqua, oppure tocca la mappa.</p>';return}
+  el.innerHTML=waypoints.map(function(w,i){
+    var info=w.lat.toFixed(5)+", "+w.lon.toFixed(5);
+    if(pos)info+=" · "+fmtDist(haversine(pos,w))+" verso "+dirName(bearing(pos,w))+" ("+Math.round(bearing(pos,w))+"°)";
+    return '<div class="item"><span class="num">'+(i+1)+'</span><span style="flex:1;min-width:0"><span class="tt">'+esc(w.name)+'</span><br><span class="ss mono">'+info+'</span></span>'+
+    '<button class="btn ghost" style="padding:9px 13px" onclick="startGoto('+i+')">Vai</button>'+
+    '<button class="btn ghost" style="padding:9px 13px" onclick="delWaypoint('+i+')" aria-label="Elimina waypoint">✕</button></div>';
+  }).join("");
+}
+function delWaypoint(i){
+  waypoints.splice(i,1);
+  if(wpMarkers[i]&&map)map.removeLayer(wpMarkers[i]);
+  wpMarkers.splice(i,1);
+  if(gotoTarget&&gotoTarget.index===i)stopGoto();
+  renderWaypoints();
+}
+function startGoto(i){
+  if(needPos())return;
+  gotoTarget={wp:waypoints[i],index:i};
+  $("gotoCard").style.display="block";
+  $("gotoTitle").textContent="Vai a: "+waypoints[i].name;
+  updateGoto();$("gotoCard").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function stopGoto(){gotoTarget=null;$("gotoCard").style.display="none"}
+function updateGoto(){
+  if(!gotoTarget||!pos)return;
+  var d=haversine(pos,gotoTarget.wp),b=bearing(pos,gotoTarget.wp);
+  $("gotoDist").textContent=fmtDist(d);
+  $("gotoInfo").textContent="direzione "+Math.round(b)+"° ("+dirName(b)+")"+(d<15?" — sei arrivato":"");
+  var rot=heading!==null?b-heading:b;
+  $("gotoArrow").style.transform="rotate("+rot+"deg)";
+}
+function lostMode(){
+  go("map");
+  var box=$("lostBox");box.style.display="block";
+  if(watchId===null)toggleGPS();
+  function fill(){
+    var html="<strong>Sei perso: fermati, respira, segnala.</strong><br>";
+    if(pos){
+      html+="Le tue coordinate: <span class='mono'>"+pos.lat.toFixed(5)+", "+pos.lon.toFixed(5)+"</span> — leggile al 112 o inviale a chi ti cerca.<br>";
+      if(startPoint)html+="Partenza a "+fmtDist(haversine(pos,startPoint))+" verso "+dirName(bearing(pos,startPoint))+". <button class='btn ghost' style='padding:6px 12px;margin-top:6px' onclick='gotoStart()'>Freccia per tornare</button><br>";
+      else html+="Nessun punto di partenza segnato: resta dove sei se è sicuro, renditi visibile e fai rumore a intervalli.<br>";
+    }else html+="GPS in ricerca: vai in spazio aperto, lontano da pareti e alberi fitti.<br>";
+    html+="<button class='btn ghost' style='padding:8px 14px;margin-top:8px' onclick=\"copyText('"+(pos?("HELP perso a "+pos.lat.toFixed(5)+", "+pos.lon.toFixed(5)):"HELP sono perso")+"','Messaggio HELP copiato')\">Copia messaggio HELP</button> "+
+    "<button class='btn ghost' style='padding:8px 14px;margin-top:8px' onclick=\"openGuide('staying-found','map')\">Guida: camminare senza perdersi</button>";
+    box.innerHTML=html;
+  }
+  fill();
+  var iv=setInterval(function(){if(pos){fill();clearInterval(iv)}},1500);
+  setTimeout(function(){clearInterval(iv)},20000);
+}
+function gotoStart(){
+  var i=waypoints.findIndex(function(w){return w.name==="Partenza"});
+  if(i>-1)startGoto(i);
+}
+/* ---------- sole ---------- */
+function sunTimes(date,lat,lon){
+  var rad=Math.PI/180,dayMs=864e5,J1970=2440588,J2000=2451545;
+  function toJulian(d){return d.valueOf()/dayMs-.5+J1970}
+  function fromJulian(j){return new Date((j+.5-J1970)*dayMs)}
+  function toDays(d){return toJulian(d)-J2000}
+  var lw=rad*-lon,phi=rad*lat,d=toDays(date),n=Math.round(d-.0009-lw/(2*Math.PI));
+  var ds=.0009+lw/(2*Math.PI)+n,M=rad*(357.5291+.98560028*ds);
+  var C=rad*(1.9148*Math.sin(M)+.02*Math.sin(2*M)+.0003*Math.sin(3*M));
+  var L=M+C+rad*102.9372+Math.PI;
+  var dec=Math.asin(Math.sin(L)*Math.sin(rad*23.4397));
+  var Jnoon=J2000+ds+.0053*Math.sin(M)-.0069*Math.sin(2*L);
+  var cosH=(Math.sin(rad*-.833)-Math.sin(phi)*Math.sin(dec))/(Math.cos(phi)*Math.cos(dec));
+  if(cosH>1||cosH<-1)return null;
+  var H=Math.acos(cosH),a=.0009+(H+lw)/(2*Math.PI)+n;
+  var Jset=J2000+a+.0053*Math.sin(M)-.0069*Math.sin(2*L);
+  var Jrise=Jnoon-(Jset-Jnoon);
+  return {sunrise:fromJulian(Jrise),sunset:fromJulian(Jset)};
+}
+function fmtTime(d){return d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}
+function updateSun(){
+  if(!pos)return;
+  var t=sunTimes(new Date(),pos.lat,pos.lon);
+  if(!t)return;
+  $("kSunrise").textContent=fmtTime(t.sunrise);
+  $("kSunset").textContent=fmtTime(t.sunset);
+  var now=new Date(),left=t.sunset-now;
+  $("kDaylight").textContent=left>0?Math.floor(left/36e5)+"h "+Math.floor(left%36e5/6e4)+"m":"notte";
+  if(sunAlarm&&!sunAlarmFired&&left>0&&left<45*6e4){
+    sunAlarmFired=true;toast("Tramonto tra meno di 45 minuti: è ora di rientrare");beepSOS();
+  }
+}
+setInterval(updateSun,60000);
+function toggleSunAlarm(){
+  sunAlarm=!sunAlarm;sunAlarmFired=false;
+  $("sunAlarmBtn").textContent="Allarme tramonto: "+(sunAlarm?"attivo (45 min prima)":"spento");
+  if(sunAlarm&&!pos)toast("Attiva il GPS per calcolare il tramonto");
+  updateSun();
+}
+/* ---------- bussola ---------- */
+function startCompass(){
+  function listen(){
+    window.addEventListener("deviceorientationabsolute",onOrient,true);
+    window.addEventListener("deviceorientation",onOrient,true);
+    $("compassBtn").textContent="Bussola attiva";
+    setTimeout(function(){if(heading===null)$("compassTxt").textContent="Sensore non disponibile su questo dispositivo"},2500);
+  }
+  if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){
+    DeviceOrientationEvent.requestPermission().then(function(r){
+      if(r==="granted")listen();else toast("Permesso sensori negato");
+    }).catch(function(){toast("Permesso sensori non concesso")});
+  }else listen();
+}
+function onOrient(e){
+  var h=null;
+  if(e.webkitCompassHeading!==undefined&&e.webkitCompassHeading!==null)h=e.webkitCompassHeading;
+  else if(e.alpha!==null&&e.alpha!==undefined)h=(360-e.alpha)%360;
+  if(h===null)return;
+  heading=h;
+  $("roseG").setAttribute("transform","rotate("+(-h)+" 75 75)");
+  $("compassDeg").textContent=Math.round(h)+"°";
+  $("compassTxt").textContent="Stai guardando verso "+dirName(h);
+  updateGoto();
+}
+/* ---------- torcia / fischio ---------- */
+var torchTimer=null,wakeLock=null;
+function torch(mode){
+  var t=$("torch");t.classList.add("on");
+  clearInterval(torchTimer);torchTimer=null;
+  var label=$("torchLabel");
+  if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(w){wakeLock=w}).catch(function(){});
+  if(mode==="white"){t.style.background="#ffffff";label.textContent="LUCE BIANCA";label.style.color="rgba(0,0,0,.45)"}
+  if(mode==="red"){t.style.background="#c40000";label.textContent="LUCE ROSSA";label.style.color="rgba(255,255,255,.75)"}
+  if(mode==="sos"){
+    label.textContent="SOS ··· −−− ···";label.style.color="rgba(0,0,0,.45)";
+    var seq=[[1,1],[0,1],[1,1],[0,1],[1,1],[0,3],[1,3],[0,1],[1,3],[0,1],[1,3],[0,3],[1,1],[0,1],[1,1],[0,1],[1,1],[0,7]],unit=240,i=0,left=0;
+    function step(){
+      if(left>0){left--;return}
+      if(i>=seq.length)i=0;
+      var v=seq[i++];left=v[1]-1;
+      t.style.background=v[0]?"#ffffff":"#000000";
+      label.style.color=v[0]?"rgba(0,0,0,.45)":"rgba(255,255,255,.6)";
+    }
+    step();torchTimer=setInterval(step,unit);
+  }
+}
+function torchOff(){
+  clearInterval(torchTimer);torchTimer=null;
+  $("torch").classList.remove("on");
+  if(wakeLock){wakeLock.release().catch(function(){});wakeLock=null}
+}
+$("torch").addEventListener("click",function(e){if(e.target.id==="torch")torchOff()});
+var audioCtx=null;
+function beep(freq,start,dur){
+  var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type="sine";o.frequency.value=freq;
+  g.gain.setValueAtTime(0.0001,start);
+  g.gain.exponentialRampToValueAtTime(0.5,start+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,start+dur);
+  o.connect(g);g.connect(audioCtx.destination);o.start(start);o.stop(start+dur+0.05);
+}
+function whistleSOS(){
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    audioCtx.resume();
+    var t=audioCtx.currentTime+0.05,unit=0.22;
+    [1,1,1,3,3,3,1,1,1].forEach(function(n){
+      beep(2300,t,unit*n);t+=unit*n+unit;
+    });
+    toast("Fischio SOS in riproduzione");
+  }catch(e){toast("Audio non disponibile su questo dispositivo")}
+}
+function beepSOS(){whistleSOS()}
+/* ---------- mesh ---------- */
+var MESH_QUICK=["OK","SOS serve aiuto","Parto ora","Sono al campo","Acqua trovata","Vieni da me","Torno indietro","Fermiamoci qui"];
+function renderMesh(){
+  $("meshChips").innerHTML=MESH_QUICK.map(function(m){
+    return '<button class="chip" onclick="meshSet(\''+m+'\')">'+m+'</button>';
+  }).join("");
+  $("meshName").addEventListener("input",meshPreview);
+}
+function meshSet(m){$("meshText").value=m;meshCount()}
+function meshCount(){$("meshChars").textContent=$("meshText").value.length;meshPreview()}
+function meshPreview(){
+  var n=$("meshName").value.trim(),t=$("meshText").value.trim();
+  $("meshPreview").textContent=t?((n?n+": ":"")+t):"—";
+}
+function meshAddPos(){
+  if(!pos){toast("Attiva il GPS nella sezione GPS e mappa");return}
+  var s=" "+pos.lat.toFixed(5)+","+pos.lon.toFixed(5);
+  var el=$("meshText");
+  el.value=(el.value+s).slice(0,50);meshCount();
+}
+function copyMesh(){
+  var n=$("meshName").value.trim(),t=$("meshText").value.trim();
+  if(!t){toast("Scrivi prima un messaggio");return}
+  copyText((n?n+": ":"")+t,"Messaggio mesh copiato");
+}
+/* ---------- checklist / note ---------- */
+var CHECKLIST=["Acqua: almeno 9 litri a persona (3 giorni)","Cibo a lunga conservazione + apriscatole manuale","Torce e batterie di riserva","Power bank carico e cavi","Radio FM a batterie o a manovella","Primo soccorso e farmaci per una settimana","Copie di documenti e contanti in piccoli tagli","Igiene: salviette, sacchetti, carta igienica","Coperte o sacchi a pelo per tutti","Fischietto, specchietto, accendino e fiammiferi impermeabili","Kit per il cane: acqua, cibo, guinzaglio, documenti","Piano familiare: punti di ritrovo e contatto fuori zona"];
+function renderChecklist(){
+  $("checkList").innerHTML=CHECKLIST.map(function(c,i){
+    return '<button class="check" id="chk'+i+'" onclick="toggleCheck('+i+')"><span class="box"></span><span class="tx">'+esc(c)+'</span></button>';
+  }).join("");
+  updateCheckCount();
+}
+function toggleCheck(i){
+  var el=$("chk"+i);el.classList.toggle("done");
+  el.querySelector(".box").textContent=el.classList.contains("done")?"✓":"";
+  updateCheckCount();
+}
+function updateCheckCount(){
+  var done=document.querySelectorAll(".check.done").length;
+  $("checkCount").textContent=done+" di "+CHECKLIST.length+" pronti"+(done===CHECKLIST.length?" — kit completo. Controllalo due volte l'anno.":".");
+}
+function downloadNotes(){
+  var txt=$("notes").value.trim();
+  if(!txt){toast("Le note sono vuote");return}
+  var blob=new Blob(["Survival Wiki Italiana — note\n"+new Date().toLocaleString("it-IT")+"\n\n"+txt+"\n"],{type:"text/plain"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="note-survival-wiki.txt";
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  toast("Note scaricate");
+}
+/* ---------- stato ---------- */
+function netStatus(){
+  var on=navigator.onLine;
+  $("netDot").className="dot"+(on?"":" off");
+  $("netTxt").textContent=on?"Online":"Offline — guide disponibili";
+}
+window.addEventListener("online",netStatus);
+window.addEventListener("offline",netStatus);
+if(navigator.getBattery)navigator.getBattery().then(function(b){
+  function show(){$("batPill").style.display="";$("batPill").textContent="Batteria "+Math.round(b.level*100)+"%"+(b.charging?" ⚡":"")}
+  b.addEventListener("levelchange",show);b.addEventListener("chargingchange",show);show();
+}).catch(function(){});
+/* ---------- init ---------- */
+renderHome();resetTriage();renderFm();renderMesh();renderChecklist();netStatus();
+$("searchChips").innerHTML=["acqua","frattura","fulmini","blackout","cane","gas","perso","fuoco","febbre","auto"].map(function(w){
+  return '<button class="chip" onclick="document.getElementById(\'q\').value=\''+w+'\';doSearch()">'+w+'</button>';
+}).join("");
+doSearch();
+</script>
+</body>
+</html>
